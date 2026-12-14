@@ -1,0 +1,60 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+
+# Model cache
+*.safetensors
+*.bin
+*.gguf
+
+# Vector store
+*.db
+*.db-journal
+*.db-wal
+*.db-sh
+.graphify-out/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Agent/IDE private configs
+.agents/
+# .claude/ is ignored except agents/ and skills/ which are project assets
+.claude/*
+!.claude/agents/
+!.claude/skills/
+.codex/
+.gemini/
+.kiro/
+.remember/
+graphify-out/
+builder_corrections_register.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local config
+appsettings.local.json
+secrets.json
+.env
+.env.*
+!.env.example
+test_model/
+/VllmChat.Web/wwwroot/Data/*
+!/VllmChat.Web/wwwroot/Data/.gitkeep
