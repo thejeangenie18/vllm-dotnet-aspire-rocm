@@ -67,8 +67,8 @@ This checks:
 ### 1. Get the Template
 
 ```bash
-git clone <your-repo-url> vllm-aspire-rocm
-cd vllm-aspire-rocm
+git clone https://github.com/thejeangenie18/vllm-dotnet-aspire-rocm.git
+cd vllm-dotnet-aspire-rocm
 ```
 
 ### 2. Set Up Python Environment
