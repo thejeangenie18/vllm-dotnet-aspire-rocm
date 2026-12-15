@@ -41,7 +41,7 @@ python3 -I .claude/skills/vllm-model-fit/scripts/model_fit.py \
 To estimate VRAM when model files are not local or `--model-dir` fails on missing weights, use `--parameters-b` with explicit architecture values instead of guessing:
 
 ```bash
-.venv/bin/python -I .claude/skills/vllm-model-fit/scripts/model_fit.py \
+python3 -I .claude/skills/vllm-model-fit/scripts/model_fit.py \
   --parameters-b 1.5 --layers 28 --kv-heads 2 --head-dim 128 \
   --vram-gib 12 --context 8192 --weight-dtype bf16
 ```
