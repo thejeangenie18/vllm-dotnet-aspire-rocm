@@ -22,6 +22,8 @@ Read `VllmChat.AppHost/AppHost.cs`, `VllmChat.Web/Program.cs`, `VllmChat.Web/Ser
 
 Use `rocm-host` for a host Python environment without Docker GPU passthrough. The AppHost should create separate chat and embeddings connection strings and pass them by reference to the web project. Defaults in this template are loopback ports 8000 and 8001; confirm them before overriding.
 
+The `vllm-host-chat` and `vllm-host-embeddings` dashboard resources probe `/health` independently using the effective connection strings, including overrides. These checks do not start vLLM, gate web startup, or verify inference. Use the [GPU-free AppHost integration test](../../../CONTRIBUTIONS.md#checks) for wiring changes.
+
 The web app consumes:
 
 - `AddVLLMClient("chat").AddChatClient()` for `IChatClient`

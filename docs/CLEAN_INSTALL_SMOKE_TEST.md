@@ -102,3 +102,5 @@ ss -ltnp 'sport = :8001'
 ## Record the result
 
 Record the commit, any local script patch, the GPU target, the package versions reported by setup, the dependency check, and both inference results. Note the attention backend from each server's startup logs if reported. Mark the [clean-install task](../TODO.md) complete only if the untouched installation and both requests pass. Running the models separately does not validate simultaneous GPU fit, Aspire wiring, or browser behavior.
+
+For Aspire wiring and dashboard health, run the GPU-free integration test described in the [contributor checks](../CONTRIBUTIONS.md#checks). That test uses HTTP stubs and does not replace the real inference requests above.

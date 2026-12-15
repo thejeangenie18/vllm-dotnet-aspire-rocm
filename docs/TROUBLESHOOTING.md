@@ -50,18 +50,18 @@ aspire run -- --VLLM:Device rocm-host
 
 ### Aspire can't connect to vLLM endpoints
 
-**Check vLLM is running:**
+In `rocm-host` mode, check the **Health** column for `vllm-host-chat` and `vllm-host-embeddings` separately. The web app can start even when one or both are unhealthy. Aspire reports health but does not manage these processes: start the affected server in its own terminal with `bash scripts/start-vllm.sh chat` or `bash scripts/start-vllm.sh embeddings`.
+
+**Probe the affected server.** These are the default URLs:
+
 ```bash
-curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8001/health
+curl -fsS --max-time 5 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/health
+curl -fsS --max-time 5 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8001/health
 ```
 
-Both should return an HTTP success status. Health alone does not prove inference works.
+Expect HTTP `200`. If you configured a different endpoint, use that base URL instead. `ConnectionStrings__chat` and `ConnectionStrings__embeddings` take precedence over `VLLM:ChatEndpoint` and `VLLM:EmbeddingEndpoint`, respectively. Keep any reverse-proxy path prefix in the probe URL. If the probe returns `401` or `403`, check whether the proxy requires authentication on `/health`: Aspire's probe does not send the inference API key.
 
-**Verify endpoints match:**
-```bash
-aspire run -- --VLLM:Device rocm-host --VLLM:ChatEndpoint http://127.0.0.1:8000 --VLLM:EmbeddingEndpoint http://127.0.0.1:8001
-```
+If health passes but a request fails, check the served model ID with `/v1/models`, then run the [real chat or embeddings smoke test](CLEAN_INSTALL_SMOKE_TEST.md). Neither dashboard health nor a working web page proves inference works.
 
 ### Aspire dashboard doesn't show resources
 

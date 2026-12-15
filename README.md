@@ -122,7 +122,7 @@ dotnet restore VllmChat.sln
 aspire run -- --VLLM:Device rocm-host
 ```
 
-Open the Aspire dashboard URL shown in the terminal. Wait for resources to become healthy, then click the `aichatweb-app` endpoint.
+Open the Aspire dashboard URL shown in the terminal and click the `aichatweb-app` endpoint. In `rocm-host` mode, the `vllm-host-chat` and `vllm-host-embeddings` resources show health independently. Aspire does not start either server or delay web startup when one is unavailable. A healthy status does not verify inference.
 
 ### 6. Chat with Your Documents
 
@@ -135,6 +135,7 @@ The first answer after startup can take longer while documents are ingested and 
 ## Testing
 
 - [Clean ROCm install and inference](docs/CLEAN_INSTALL_SMOKE_TEST.md): real chat and embeddings requests, tested one server at a time.
+- **AppHost integration test:** `dotnet test tests/VllmChat.AppHost.Tests` verifies connection-string overrides, independent dashboard health, and web startup with one stubbed model API unavailable. No GPU or container runtime is required.
 - [Blazor browser smoke test](tests/blazor-smoke/README.md): published app, Markdown retrieval, and citation navigation in Chromium with stubbed model APIs; no GPU required.
 - [Accessibility checklist](docs/ACCESSIBILITY.md): manual keyboard, screen-reader, and viewer checks. WCAG conformance has not been verified.
 
@@ -165,7 +166,7 @@ Set these as command-line configuration or environment variables before running 
 | `VLLM:EmbeddingModel` | `Qwen/Qwen3-Embedding-0.6B` | Must match vector dimensions |
 | `VLLM:MaxModelLength` | `16384` | Container chat context limit; host mode uses the server's own launch arguments |
 
-Example with custom endpoints:
+Example with a custom chat endpoint:
 
 ```bash
 aspire run -- \
@@ -173,6 +174,8 @@ aspire run -- \
     --VLLM:ChatEndpoint http://127.0.0.1:9000 \
     --VLLM:ChatModel Qwen/Qwen2.5-3B-Instruct
 ```
+
+For a full override, set `ConnectionStrings__chat` or `ConnectionStrings__embeddings` on the AppHost. Each replaces the connection string built from the corresponding `VLLM` endpoint and model settings. The web app receives that string, and the dashboard probes its `Endpoint`. Use `Endpoint=<server-base-url>;Model=<served-model-id>`, with an absolute HTTP(S) base URL (no `/v1` suffix, URL credentials, query, or fragment). If authentication is required for inference, supply `Key` separately from the URL via a secret configuration source. The dashboard probe sends no API key.
 
 ## Troubleshooting
 
@@ -204,16 +207,7 @@ Reduce `--gpu-memory-utilization` or use a smaller model:
 
 ### Aspire can't connect to vLLM
 
-1. Verify both vLLM servers are running:
-   ```bash
-   curl http://127.0.0.1:8000/health
-   curl http://127.0.0.1:8001/health
-   ```
-
-2. Check the endpoints match your configuration:
-   ```bash
-   aspire run -- --VLLM:Device rocm-host --VLLM:ChatEndpoint http://127.0.0.1:8000
-   ```
+Check the failing dashboard resource, then follow the [Aspire troubleshooting steps](docs/TROUBLESHOOTING.md#aspire-cant-connect-to-vllm-endpoints) to verify its effective endpoint and distinguish a failed health probe from an inference failure.
 
 ### PDF ingestion is slow
 

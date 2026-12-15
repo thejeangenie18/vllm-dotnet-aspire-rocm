@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Aspire.Hosting.Azure;
 using Azure.Provisioning;
 using Azure.Provisioning.AppContainers;
@@ -62,14 +63,10 @@ if (useHostRocm)
 {
     // Path A: connect directly to host-managed ROCm vLLM servers (e.g., gfx1101 .venv or rocm-cli)
     // without requiring Docker GPU passthrough.
-    var chatEndpoint = (builder.Configuration["VLLM:ChatEndpoint"] ?? "http://127.0.0.1:8000").TrimEnd('/');
-    var embeddingEndpoint = (builder.Configuration["VLLM:EmbeddingEndpoint"] ?? "http://127.0.0.1:8001").TrimEnd('/');
-
-    builder.Configuration["ConnectionStrings:chat"] ??= $"Endpoint={chatEndpoint};Model={chatModel}";
-    builder.Configuration["ConnectionStrings:embeddings"] ??= $"Endpoint={embeddingEndpoint};Model={embeddingModel}";
-
-    var chat = builder.AddConnectionString("chat");
-    var embeddings = builder.AddConnectionString("embeddings");
+    var chat = AddHostVllm(
+        builder, "chat", builder.Configuration["VLLM:ChatEndpoint"] ?? "http://127.0.0.1:8000", chatModel);
+    var embeddings = AddHostVllm(
+        builder, "embeddings", builder.Configuration["VLLM:EmbeddingEndpoint"] ?? "http://127.0.0.1:8001", embeddingModel);
 
     webApp
         .WithReference(chat)
@@ -136,6 +133,47 @@ else
 }
 
 builder.Build().Run();
+
+static IResourceBuilder<IResourceWithConnectionString> AddHostVllm(
+    IDistributedApplicationBuilder builder, string name, string defaultEndpoint, string model)
+{
+    var key = $"ConnectionStrings:{name}";
+    var connectionString = builder.Configuration[key] ??= new DbConnectionStringBuilder
+    {
+        ["Endpoint"] = defaultEndpoint.TrimEnd('/'),
+        ["Model"] = model,
+    }.ConnectionString;
+
+    // The chat SDK also accepts a bare URL when its model is configured separately.
+    var endpoint = name == "chat"
+        && Uri.TryCreate(connectionString, UriKind.Absolute, out var chatUri) && chatUri.Scheme is "http" or "https"
+        ? connectionString
+        : ReadEndpoint(connectionString, key);
+
+    if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")
+        || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
+    {
+        throw new InvalidOperationException($"{key} must specify an absolute HTTP(S) endpoint without credentials, a query, or a fragment.");
+    }
+
+    // Keep an optional reverse-proxy path when resolving the relative health probe.
+    var baseUri = new UriBuilder(uri) { Path = uri.AbsolutePath.TrimEnd('/') + "/" }.Uri;
+    builder.AddExternalService($"vllm-host-{name}", baseUri).WithHttpHealthCheck("health");
+    return builder.AddConnectionString(name);
+}
+
+static string? ReadEndpoint(string connectionString, string key)
+{
+    try
+    {
+        var parsed = new DbConnectionStringBuilder { ConnectionString = connectionString };
+        return parsed.TryGetValue("Endpoint", out var value) ? value.ToString() : null;
+    }
+    catch (ArgumentException)
+    {
+        throw new InvalidOperationException($"{key} is not a valid connection string. Use Endpoint=<url>;Model=<model>.");
+    }
+}
 
 static void UseCpuImage(IResourceBuilder<VLLMResource> server) =>
     server

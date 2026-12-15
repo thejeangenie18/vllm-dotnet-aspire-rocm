@@ -1,11 +1,13 @@
 # Upstream References and Licenses
 
-The project agents and skills use these upstream projects as references. Links point to repository homepages, not to files in a local checkout. License identifiers describe the upstream repository license, not the license of any model weights.
+The project and its agents and skills use these upstream projects as references. License identifiers describe the upstream repository license, not the license of any model weights.
 
 | Project | Repository | License | Used for |
 |---|---|---|---|
 | vllm-dotnet-aspire | [luisquintanilla/vllm-dotnet-aspire](https://github.com/luisquintanilla/vllm-dotnet-aspire) | MIT | Aspire resource wiring, OpenAI-compatible chat/embeddings, and document extraction architecture |
 | vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | Apache-2.0 | Serving flags, OpenAI-compatible API, ROCm installation, and memory troubleshooting |
+| Aspire | [microsoft/aspire](https://github.com/microsoft/aspire) | MIT | External service resources, dashboard health checks, and AppHost integration testing |
+| Aspire Community Toolkit | [CommunityToolkit/Aspire](https://github.com/CommunityToolkit/Aspire) | MIT | vLLM hosting and chat client packages, plus examples of testing resource references and health |
 | Aspire skills | [microsoft/aspire-skills](https://github.com/microsoft/aspire-skills) | MIT | Aspire lifecycle, diagnostics, and orchestration skill conventions |
 | .NET agent skills | [dotnet/skills](https://github.com/dotnet/skills) | MIT | .NET diagnostics, Blazor, testing, and agent/skill authoring conventions |
 | TheRock | [ROCm/TheRock](https://github.com/ROCm/TheRock) | MIT | ROCm build architecture, supported GPU checks, and advanced compiler/runtime escalation |

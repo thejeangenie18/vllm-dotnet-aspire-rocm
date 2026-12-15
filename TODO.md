@@ -8,6 +8,7 @@
 - [x] Verify GPU inference (chat + embeddings)
 - [x] Verify web app responds (HTTP 200)
 - [x] Verify AppHost wiring (connection strings)
+- [x] Show separate vLLM health in the Aspire dashboard for `rocm-host` and cover connection overrides and ungated startup with a GPU-free AppHost integration test.
 - [x] Clean-copy test (build and run)
 - [x] No private paths in source
 - [x] Create project agents: rocm-vllm-assistant, rocm-vllm-model-advisor
@@ -18,9 +19,8 @@
 - [x] Update .gitignore to track .claude/agents and .claude/skills
 
 ## Pending
-- [ ] Commit current changes
+- [x] Commit current changes for the template publication PR.
 - [ ] Create pull request for template publication
-- [ ] Resolve Qwen3-VL-2B-Instruct memory bug (upstream ROCm vLLM fix)
 - [x] Add a [Playwright smoke test](tests/blazor-smoke/README.md) for Blazor chat, Markdown retrieval, and opening a citation.
 - [x] Verify Markdown document retrieval and a citation through the Blazor UI
 - [ ] Resume the manual [WCAG 2.2 AA audit](docs/ACCESSIBILITY.md) on 2026-12-14. Start with Firefox/Orca: verify that "Response complete" is announced while focus stays in the composer, then check whether Orca can read the reply. Record the two results separately before continuing with document viewers and responsive states.
@@ -29,10 +29,14 @@
 
 ## Technical debt
 
-- [ ] **High: Add a no-GPU pull-request check.** Run the solution build, model-fit unit tests, shell syntax checks, and Blazor Playwright smoke test. These checks are currently run manually.
-- [ ] **High: Cover chat failure and cancellation.** The Playwright test covers the successful Markdown flow only. Add a controlled model error and a slow reply; verify that an error is surfaced and that replacing or resetting a reply does not append stale output.
+- [x] **High: Add a no-GPU pull-request check.** Build the solution and run AppHost, model-fit, shell syntax, and Chromium checks.
+- [x] **High: Cover chat failure and cancellation.** Verify that a model error is surfaced and that replacing a reply or starting a new chat cancels the in-flight response.
 - [ ] **Medium: Make document refresh explicit.** `SemanticSearch` caches successful ingestion until restart. Define a refresh path and test adding, editing, and removing documents; include a plan for rebuilding vectors when the embedding model changes.
 - [ ] **Medium: Find a wheel set with no dependency conflict.** The installer accepts one exact AMD-documented PyTorch/Triton mismatch. Remove that exception only after replacement wheels pass an unqualified `pip check` and both ROCm inference smoke tests.
+
+## Deferred
+
+- [ ] Revisit Qwen3-VL-2B-Instruct on ROCm after an upstream fix for the observed memory allocation issue. Keep the text-only default.
 
 ## Completed (2026-12-13)
 - [x] Fix static typing: test helper return type (accepted as non-blocking), unused Any import verified already removed

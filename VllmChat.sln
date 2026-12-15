@@ -9,6 +9,10 @@ Project("{14F78313-02B3-46D3-8AB9-AFC7F1D9C4CE}") = "VllmChat.ServiceDefaults", 
 EndProject
 Project("{14F78313-02B3-46D3-8AB9-AFC7F1D9C4CE}") = "VllmChat.Web", "VllmChat.Web\VllmChat.Web.csproj", "{68FD3957-3639-4B6A-B2E4-2AC978D93A5E}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VllmChat.AppHost.Tests", "tests\VllmChat.AppHost.Tests\VllmChat.AppHost.Tests.csproj", "{2C5F25CA-C034-4D3B-BE5E-1943AA07E08A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +34,12 @@ Global
 		{68FD3957-3639-4B6A-B2E4-2AC978D93A5E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{68FD3957-3639-4B6A-B2E4-2AC978D93A5E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{68FD3957-3639-4B6A-B2E4-2AC978D93A5E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C5F25CA-C034-4D3B-BE5E-1943AA07E08A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C5F25CA-C034-4D3B-BE5E-1943AA07E08A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C5F25CA-C034-4D3B-BE5E-1943AA07E08A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C5F25CA-C034-4D3B-BE5E-1943AA07E08A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2C5F25CA-C034-4D3B-BE5E-1943AA07E08A} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal
