@@ -26,7 +26,7 @@ Give an evidence-based fit estimate, not a yes/no answer based only on parameter
 ## Guardrails
 
 - Do not download a model or start a server without approval.
-- Use `.venv/bin/python` for every Python invocation and never install packages during an estimate.
+- Use `.venv/bin/python` for package-dependent Python checks; the dependency-free model-fit estimator may use `python3` when `.venv` is absent, and never install packages during an estimate.
 - Do not promise support from the parameter count alone. Processor architecture, multimodal components, quantization kernels, and the exact ROCm/vLLM build matter.
 - A nominal `gpu_memory_utilization` value is a per-server fraction of total GPU memory, not a guarantee that multiple servers will fit. Account for every server and non-vLLM workload.
 - Check the model's own license before redistribution or commercial-use advice; see `docs/REFERENCES.md`.
