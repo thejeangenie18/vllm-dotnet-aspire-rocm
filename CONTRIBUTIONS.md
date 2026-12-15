@@ -10,6 +10,8 @@ Issues and pull requests are welcome. Explain the problem and intended behavior 
 
 ## Checks
 
+The [No-GPU checks workflow](.github/workflows/no-gpu.yml) runs the solution build, AppHost tests, model-fit unit tests, shell syntax checks, and Chromium smoke tests on pull requests. GPU inference and the manual accessibility audit run separately.
+
 From the repository root, with the required SDK and restored dependencies:
 
 ```bash
@@ -21,5 +23,7 @@ bash scripts/verify-setup.sh
 ```
 
 Run `dotnet restore VllmChat.sln` first if restore assets are missing. The environment and verification scripts report prerequisites and endpoint health; they do not prove inference. For changes affecting inference, also test real chat, embeddings and, when applicable, PDF image ingestion on a compatible GPU. Do not start or stop another user's services or delete an existing vector store.
+
+For changes to `rocm-host` AppHost wiring or resource health, run `dotnet test tests/VllmChat.AppHost.Tests`. The test starts the AppHost and web app with loopback HTTP stubs. It checks connection-string precedence, separate chat and embeddings health, and web startup when embeddings returns HTTP `503`. No live vLLM server, GPU, or container runtime is required.
 
 For chat UI, static assets, Markdown ingestion, or citation changes, run the [Playwright smoke test](tests/blazor-smoke/README.md). For accessibility changes, also use the [manual checklist](docs/ACCESSIBILITY.md); a Chromium smoke-test pass does not cover screen-reader behavior.

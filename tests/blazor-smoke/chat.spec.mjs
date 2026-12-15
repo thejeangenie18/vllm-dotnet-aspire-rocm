@@ -6,17 +6,22 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { expect, test } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 
 const project = fileURLToPath(new URL('../../VllmChat.Web/VllmChat.Web.csproj', import.meta.url));
 const filename = 'smoke-test.md';
 const heading = 'Smoke test reference';
 const answer = 'cobalt otter 47';
 const prompt = 'What is the reference code?';
+const failurePrompt = 'Trigger a model error.';
+const slowPrompt = 'Start a slow response.';
+const followUpPrompt = 'Start a new response.';
+const partialReply = 'Partial answer from the cancelled request.';
+const followUpReply = 'Answer from the new request.';
 const embedding = Array.from({ length: 1024 }, (_, index) => index === 0 ? 1 : 0);
 
 function modelServer() {
-  return createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
     try {
       if (request.method !== 'POST') {
         response.writeHead(404).end();
@@ -37,15 +42,33 @@ function modelServer() {
           usage: { prompt_tokens: inputs.length, total_tokens: inputs.length }
         }));
       } else if (request.url === '/v1/chat/completions') {
+        const userText = messages.at(-1)?.content;
+        if (!stream && userText?.includes('Suggest up to 3 follow-up questions')) {
+          response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
+            id: 'chatcmpl-suggestions',
+            object: 'chat.completion',
+            created: 1,
+            model,
+            choices: [{ index: 0, message: { role: 'assistant', content: '[]' }, finish_reason: 'stop' }]
+          }));
+          return;
+        }
+
         const context = messages.find(message =>
           message.role === 'system' && message.content.startsWith('Search results (JSON): '));
-        if (!stream || messages.at(-1)?.content !== prompt ||
+        if (!stream || ![prompt, failurePrompt, slowPrompt, followUpPrompt].includes(userText) ||
             !context?.content.includes(filename) || !context.content.includes(answer)) {
           response.writeHead(422).end('Expected a streaming chat request grounded in the test document.');
           return;
         }
 
-        const text = `The reference code is **${answer}**.\n\n<citation filename='${filename}'>${answer}</citation>`;
+        if (userText === failurePrompt) {
+          response.writeHead(400, { 'Content-Type': 'application/json' }).end(JSON.stringify({
+            error: { message: 'Simulated model error.', type: 'invalid_request_error' }
+          }));
+          return;
+        }
+
         const event = (delta, finish_reason) => `data: ${JSON.stringify({
           id: 'chatcmpl-smoke',
           object: 'chat.completion.chunk',
@@ -53,6 +76,16 @@ function modelServer() {
           model,
           choices: [{ index: 0, delta, finish_reason }]
         })}\n\n`;
+        if (userText === slowPrompt) {
+          response.once('close', () => server.emit('slow-response-closed'));
+          response.writeHead(200, { 'Content-Type': 'text/event-stream' })
+            .write(event({ role: 'assistant', content: partialReply }, null));
+          return;
+        }
+
+        const text = userText === followUpPrompt
+          ? followUpReply
+          : `The reference code is **${answer}**.\n\n<citation filename='${filename}'>${answer}</citation>`;
         response.writeHead(200, { 'Content-Type': 'text/event-stream' })
           .end(event({ role: 'assistant', content: text }, null) + event({}, 'stop') + 'data: [DONE]\n\n');
       } else {
@@ -62,10 +95,10 @@ function modelServer() {
       response.writeHead(400).end(error.message);
     }
   });
+  return server;
 }
 
-test('chat retrieves a Markdown document and opens its citation', async ({ page }) => {
-  test.setTimeout(180_000);
+async function runSmokeApp({}, use, testInfo) {
   const workspace = await mkdtemp(join(tmpdir(), 'blazor-smoke-'));
   const model = modelServer();
   let app;
@@ -108,26 +141,8 @@ test('chat retrieves a Markdown document and opens its citation', async ({ page 
     }
     const appUrl = () => appLog.match(/Now listening on: (http:\/\/127\.0\.0\.1:\d+)/)?.[1];
     await expect.poll(appUrl, { timeout: 30_000 }).toBeTruthy();
-
-    await Promise.all([
-      page.waitForResponse(response => response.ok() &&
-        /\/ChatInput(?:\.[\w-]+)?\.razor\.js$/.test(new URL(response.url()).pathname), { timeout: 15_000 }),
-      page.goto(appUrl())
-    ]);
-
-    const conversation = page.getByRole('region', { name: 'Conversation' });
-    const composer = page.getByRole('textbox', { name: 'Message', exact: true });
-    await expect(composer).toBeVisible();
-    await composer.fill(prompt);
-    await page.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect(conversation.getByText(prompt, { exact: false })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveText('Response complete.', { timeout: 30_000 });
-    await expect(conversation.getByText(`The reference code is ${answer}.`)).toBeVisible();
-
-    const citation = conversation.getByRole('link', { name: filename });
-    const [viewer] = await Promise.all([page.waitForEvent('popup', { timeout: 10_000 }), citation.click()]);
-    await expect(viewer.getByRole('heading', { name: heading })).toBeVisible();
-    await expect(viewer.getByText(`The reference code is ${answer}.`)).toBeVisible();
+    await use({ url: appUrl(), model });
+    if (testInfo.status !== testInfo.expectedStatus && appLog) console.error(appLog);
   } catch (error) {
     if (appLog) console.error(appLog);
     throw error;
@@ -145,4 +160,65 @@ test('chat retrieves a Markdown document and opens its citation', async ({ page 
     }
     await rm(workspace, { recursive: true, force: true });
   }
+}
+
+const test = base.extend({ smokeApp: [runSmokeApp, { timeout: 180_000 }] });
+
+async function openChat(page, url) {
+  await Promise.all([
+    page.waitForResponse(response => response.ok() &&
+      /\/ChatInput(?:\.[\w-]+)?\.razor\.js$/.test(new URL(response.url()).pathname), { timeout: 15_000 }),
+    page.goto(url)
+  ]);
+  return page.getByRole('region', { name: 'Conversation' });
+}
+
+async function send(page, text) {
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill(text);
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+}
+
+test('chat retrieves a Markdown document and opens its citation', async ({ page, smokeApp }) => {
+  const conversation = await openChat(page, smokeApp.url);
+  await send(page, prompt);
+  await expect(conversation.getByText(prompt, { exact: false })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Response complete.', { timeout: 20_000 });
+  await expect(conversation.getByText(`The reference code is ${answer}.`)).toBeVisible();
+
+  const citation = conversation.getByRole('link', { name: filename });
+  const [viewer] = await Promise.all([page.waitForEvent('popup', { timeout: 10_000 }), citation.click()]);
+  await expect(viewer.getByRole('heading', { name: heading })).toBeVisible();
+  await expect(viewer.getByText(`The reference code is ${answer}.`)).toBeVisible();
 });
+
+test('chat reports a model error and lets the user send another message', async ({ page, smokeApp }) => {
+  const conversation = await openChat(page, smokeApp.url);
+  await send(page, failurePrompt);
+  await expect(page.getByRole('status')).toHaveText('Search or response failed. Check the conversation for details.');
+  await expect(conversation.getByText('Unable to search documents or generate a response. Check the application logs.')).toBeVisible();
+
+  await send(page, followUpPrompt);
+  await expect(page.getByRole('status')).toHaveText('Response complete.');
+  await expect(conversation.getByText(followUpReply, { exact: true })).toBeVisible();
+});
+
+for (const reset of [false, true]) {
+  test(`chat cancels a streaming response when the user ${reset ? 'starts a new chat' : 'sends another message'}`, async ({ page, smokeApp }) => {
+    const conversation = await openChat(page, smokeApp.url);
+    let disconnected = false;
+    smokeApp.model.once('slow-response-closed', () => { disconnected = true; });
+    await send(page, slowPrompt);
+    await expect(conversation.getByText(partialReply, { exact: true })).toBeVisible();
+
+    if (reset) {
+      await page.getByRole('button', { name: 'New chat' }).click();
+      await expect(conversation.getByText(partialReply, { exact: true })).toHaveCount(0);
+    }
+
+    await send(page, followUpPrompt);
+    await expect(page.getByRole('status')).toHaveText('Response complete.');
+    await expect.poll(() => disconnected).toBe(true);
+    await expect(conversation.getByText(followUpReply, { exact: true })).toHaveCount(1);
+    await expect(conversation.getByText(partialReply, { exact: !reset })).toHaveCount(reset ? 0 : 1);
+  });
+}
