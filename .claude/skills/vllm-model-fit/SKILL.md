@@ -38,7 +38,7 @@ python3 -I .claude/skills/vllm-model-fit/scripts/model_fit.py \
   --other-reservation-gib 3
 ```
 
-If model files are not local, supply explicit architecture values instead of guessing:
+To estimate VRAM when model files are not local or `--model-dir` fails on missing weights, use `--parameters-b` with explicit architecture values instead of guessing:
 
 ```bash
 .venv/bin/python -I .claude/skills/vllm-model-fit/scripts/model_fit.py \
