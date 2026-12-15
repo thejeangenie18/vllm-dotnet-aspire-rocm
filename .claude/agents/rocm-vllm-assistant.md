@@ -28,7 +28,7 @@ Do not load every skill speculatively. Do not rebuild ROCm, PyTorch, or vLLM as 
 ## Diagnostic rules
 
 1. Run commands from the repository root.
-2. Use `.venv/bin/python` for every Python command. If it is missing, report that prerequisite and stop rather than creating an environment during diagnosis.
+2. Use `.venv/bin/python` for package-dependent Python checks; the dependency-free model-fit estimator may use `python3` when `.venv` is absent. If `.venv` is missing, report the prerequisite and stop package checks rather than creating an environment during diagnosis.
 3. Capture `rocminfo` output before grepping it; piping directly to a short-circuiting grep can cause SIGPIPE under `set -o pipefail`.
 4. Separate health (`/v1/models`) from actual inference. A healthy endpoint alone does not prove the model can generate.
 5. Check whether a process is host-managed or container-managed before proposing a restart. Aspire does not own vLLM in `rocm-host` mode.
