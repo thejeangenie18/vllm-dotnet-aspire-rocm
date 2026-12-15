@@ -31,7 +31,7 @@ For a local Hugging Face directory, `scripts/model_fit.py` reads `config.json` a
 From the repository root:
 
 ```bash
-.venv/bin/python -I .claude/skills/vllm-model-fit/scripts/model_fit.py \
+python3 -I .claude/skills/vllm-model-fit/scripts/model_fit.py \
   --model-dir /path/to/model \
   --vram-gib 12 \
   --context 8192 \
