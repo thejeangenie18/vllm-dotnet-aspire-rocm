@@ -20,6 +20,7 @@
 
 ## Pending
 - [x] Commit current changes for the template publication PR.
+- [x] Bump .NET package dependencies (C025): Aspire.Hosting.* 17.0.2, test SDK 18.13.0, xunit runner 4.0.2, PDFtoImage 6.0.0, tokenizers 3.0.0
 - [ ] Create pull request for template publication
 - [x] Add a [Playwright smoke test](tests/blazor-smoke/README.md) for Blazor chat, Markdown retrieval, and opening a citation.
 - [x] Verify Markdown document retrieval and a citation through the Blazor UI
