@@ -17,9 +17,9 @@
     <PackageReference Include="Microsoft.Extensions.DataIngestion.Markdig" Version="11.0.1-preview.1.26570.2" />
     <PackageReference Include="Microsoft.Extensions.DocumentExtraction" Version="11.0.1-preview.1.26570.2" />
     <PackageReference Include="CommunityToolkit.DocumentExtraction.VisionLanguageModel" Version="1.0.0-preview" />
-    <PackageReference Include="PDFtoImage" Version="5.4.0" />
-    <PackageReference Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" Version="1.0.1" />
-    <PackageReference Include="Microsoft.ML.Tokenizers.Data.O200kBase" Version="1.0.1" />
+    <PackageReference Include="PDFtoImage" Version="6.0.0" />
+    <PackageReference Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" Version="3.0.0" />
+    <PackageReference Include="Microsoft.ML.Tokenizers.Data.O200kBase" Version="3.0.0" />
     <PackageReference Include="CommunityToolkit.VectorData.SqliteVec" Version="1.0.1-preview" />
   </ItemGroup>
 
