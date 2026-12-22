@@ -47,7 +47,7 @@ Check `/dev/kfd` and `/dev/dri/renderD*` access, the actual `gfx` target, and VR
 .venv/bin/python -I -c 'import vllm; print(vllm.__version__)'
 ```
 
-Distinguish import failure, no GPU visibility, and runtime OOM. Check package origins with `.venv/bin/python -m pip show torch torchvision torchaudio vllm` when available. Look for a single coherent ROCm stack; CUDA-only PyPI wheels and stray `flash_attn`/`torchcodec` packages can break imports. Do not uninstall anything during diagnosis.
+Distinguish import failure, no GPU visibility, and runtime OOM. Check package origins with `.venv/bin/python -m pip show torch torchvision torchaudio vllm` when available. Look for a single coherent ROCm stack; CUDA-only PyPI wheels and stray `flash_attn`/`torchcodec` packages can break imports.
 
 ### 4. Server health versus inference
 
