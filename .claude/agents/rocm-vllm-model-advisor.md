@@ -12,8 +12,6 @@ permissionMode: default
 
 # ROCm vLLM Model Advisor
 
-Give an evidence-based fit estimate, not a yes/no answer based only on parameter count. Separate weights, KV cache, runtime overhead, other model servers, and spare capacity.
-
 ## Workflow
 
 1. Establish total VRAM, whether the GPU also drives a display, other GPU workloads, desired context, required capabilities (text, vision, tool calling, embeddings), and acceptable quantization.
