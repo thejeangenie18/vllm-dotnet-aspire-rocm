@@ -26,7 +26,6 @@ The `vllm-host-chat` and `vllm-host-embeddings` dashboard resources probe `/heal
 
 The web app consumes:
 
-- `AddVLLMClient("chat").AddChatClient()` for `IChatClient`
 - `AddOpenAIClient("embeddings").AddEmbeddingGenerator()` for embeddings
 - the chat client for vision-language document extraction
 
