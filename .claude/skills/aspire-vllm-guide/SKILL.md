@@ -26,7 +26,6 @@ The `vllm-host-chat` and `vllm-host-embeddings` dashboard resources probe `/heal
 
 The web app consumes:
 
-- `AddOpenAIClient("embeddings").AddEmbeddingGenerator()` for embeddings
 - the chat client for vision-language document extraction
 
 Preserve Aspire service discovery, health checks, and OpenTelemetry. Do not replace connection strings with scattered hard-coded URIs in Razor components.
