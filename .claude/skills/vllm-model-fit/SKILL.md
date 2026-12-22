@@ -51,7 +51,7 @@ Use `--json` for automation. `--runtime-overhead-gib` is an explicit estimate, n
 ## Interpretation
 
 - **Fits with headroom**: estimate leaves at least the greater of 0.5 GiB or 5% VRAM.
-- **Tight**: positive headroom below that margin; expect sensitivity to context, vision inputs, fragmentation, and runtime changes.
+- **Tight**: nonnegative headroom below that margin; expect sensitivity to context, vision inputs, fragmentation, and runtime changes.
 - **Does not fit**: estimated requirement exceeds the budget.
 - **Unknown**: architecture or weight metadata is missing. Obtain it rather than fabricating a result.
 
