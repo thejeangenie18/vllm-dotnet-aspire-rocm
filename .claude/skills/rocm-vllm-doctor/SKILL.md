@@ -29,7 +29,7 @@ Record the intended device mode, model IDs, expected ports, and the exact error.
 
 ### 2. Hardware and ROCm
 
-Run `bash scripts/check-env.sh --venv`; add `--gfx1101` only when that GPU is explicitly required. This script warns about optional components, so interpret individual lines rather than treating every warning as fatal.
+Run `VIRTUAL_ENV= bash scripts/check-env.sh --venv` against the repository venv; add `--gfx1101` only when that GPU is explicitly required. This script warns about optional components, so interpret individual lines rather than treating every warning as fatal.
 
 For deeper checks, capture output first:
 
