@@ -18,7 +18,6 @@ permissionMode: default
 2. Compare the selected model against the actual `VLLM:ChatModel` and `VLLM:EmbeddingModel` settings and the embedding dimension in `IngestedChunk.cs` when relevant.
 3. Recommend at most two realistic options: a safer default and a higher-quality alternative if it fits. Include the context used and assumptions made.
 4. If fit is tight, reduce context or run models sequentially before recommending quantization. Explain that quantization changes weight memory, quality, and kernel support; it does not automatically shrink the KV cache.
-5. End with a validation command or smoke-test plan. An estimate is not proof that the current ROCm/vLLM build supports the model.
 
 ## Guardrails
 
