@@ -19,7 +19,7 @@ These projects retain their respective copyrights and license terms. The project
 
 | Library | Copyright | License and bundled notice |
 |---|---|---|
-| [DOMPurify 3.4.13](https://github.com/cure53/DOMPurify) | Cure53 and contributors | Apache-2.0 or MPL-2.0; [upstream license](https://github.com/cure53/DOMPurify/blob/3.4.13/LICENSE) |
+| [DOMPurify 3.5.0](https://github.com/cure53/DOMPurify) | Cure53 and contributors | Apache-2.0 or MPL-2.0; [upstream license](https://github.com/cure53/DOMPurify/blob/3.5.0/LICENSE) |
 | [marked 15.0.6](https://github.com/markedjs/marked) | MarkedJS and Christopher Jeffrey | MIT and additional Markdown notice; [license](../VllmChat.Web/wwwroot/lib/marked/LICENSE.md) |
 | [PDF.js 4.10.38](https://github.com/mozilla/pdf.js) | Mozilla Foundation and contributors | Apache-2.0; [license](../VllmChat.Web/wwwroot/lib/pdfjs-dist/LICENSE) |
 | [Tailwind CSS 4.0.3](https://github.com/tailwindlabs/tailwindcss) | Tailwind Labs, Inc. | MIT; [license](../VllmChat.Web/wwwroot/lib/tailwindcss/LICENSE) |
@@ -40,15 +40,18 @@ available versions can change:
 - The AppHost explicitly references `YamlDotNet` 18.1.2 to address
   [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h).
   Check whether this override is still needed when updating Aspire.
-- Bundled DOMPurify 3.4.13 matches multiple advisories, including
+- Bundled DOMPurify was 3.4.13, affected by
   [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j).
-  The specific configuration required by that advisory was not observed in
-  the Markdown viewer; the bundled dependency has not yet been updated.
-- The audited local Python environment included `orjson` 3.13.0, affected by
+  Updated to DOMPurify 3.5.0 (the fixed release). The specific configuration
+  required by that advisory was not observed in the Markdown viewer.
+- `orjson` 3.13.0 is affected by
   [GHSA-x24x-6cph-g679](https://github.com/advisories/GHSA-x24x-6cph-g679),
-  for which the advisory listed no patched release at audit time. Other
-  Python packages also matched advisories. Applicability to AMD-specific wheels
-  and the application's reachable code was not established.
+  for which no patched release is available. `orjson` is not a declared
+  dependency of this template (it is not installed by `scripts/setup-python.sh`);
+  it appeared only as residue in a manually repaired local environment and as an
+  optional, unused suggestion from the vLLM embeddings server. It is
+  intentionally not installed, and users should not install it until a patched
+  release exists.
 
 Review current advisories and the complete dependency graph before deployment.
 Do not upgrade the ROCm Python stack piecemeal: check the

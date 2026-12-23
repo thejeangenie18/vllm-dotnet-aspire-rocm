@@ -41,6 +41,14 @@ flash_attn_wheel=https://rocm.frameworks.amd.com/whl-multi-arch/vllm-rdna/flash-
 
 uv pip install --python .venv/bin/python pip
 
+# rocm-sdk-core==10.2.0 ships an invalid amdclang++ console_scripts entry point
+# that uv rejects. pip accepts the same wheel. Install it via pip first so uv's
+# dependency resolution (torch -> rocm -> rocm-sdk-core) does not fail on it.
+if ! .venv/bin/python -m pip show rocm-sdk-core >/dev/null 2>&1; then
+    echo "Installing rocm-sdk-core via pip (uv rejects its amdclang++ entry point)..."
+    .venv/bin/python -m pip install --index-url "$rocm_index" "rocm-sdk-core==10.2.0"
+fi
+
 echo "Installing PyTorch for ROCm 10.2.0 / gfx1101..."
 uv pip install --python .venv/bin/python --default-index "$rocm_index" "${torch_wheels[@]}"
 

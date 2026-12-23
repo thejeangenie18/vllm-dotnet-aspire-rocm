@@ -41,7 +41,7 @@ unset PYTHONHOME PYTHONPATH ROCM_PATH LD_LIBRARY_PATH
 UV_NO_CACHE=1 bash scripts/setup-python.sh
 ```
 
-The installer runs `pip check` and prints its output. [AMD's recipe for ROCm 10.2.0 and vLLM 0.32](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/inference/vllm.html?rocm-ver=10.2.0&fam=radeon&gpu=rx-7700-xt&vllm-ver=0.32&i=pip&w=compute&gfx=gfx1101) overrides Triton to `3.8.0+git669b31ac`, although the PyTorch wheel declares `3.9.0+git0a6e13e6.rocm10.2.0`. A standalone `.venv/bin/python -m pip check` is expected to exit nonzero for that exact mismatch. The installer accepts it only if it is the sole dependency error.
+The installer runs `pip check` and prints its output. AMD's ROCm documentation lists the Triton override to `3.8.0+git669b31ac` as a reference for this stack, while the PyTorch wheel declares `3.9.0+git0a6e13e6.rocm10.2.0`; the exact vLLM, Triton, and Flash Attention combination used here is verified locally through scripts/setup-python.sh and scripts/start-vllm.sh rather than confirmed by the dynamic recipe page. A standalone `.venv/bin/python -m pip check` is expected to exit nonzero for that exact mismatch. The installer accepts it only if it is the sole dependency error.
 
 **Pass:** the installer exits successfully, reports `vLLM platform: rocm` and `ROCm available: True`, detects at least one GPU, and reports no unexpected dependency errors. The `.venv` in your original checkout is not used.
 
@@ -132,7 +132,10 @@ GPU memory utilization `0.65` and embeddings `0.25`. The servers were run
 separately, not concurrently. Logs showed ROCm attention with a Triton fallback
 for an embeddings operation, plus a nonfatal optional DLPack JIT warning. The
 embeddings server also suggested installing optional `orjson`; it was not
-installed or tested.
+installed or tested. `orjson` 3.13.0 is affected by
+[GHSA-x24x-6cph-g679](https://github.com/advisories/GHSA-x24x-6cph-g679) with
+no patched release available, so it is intentionally not part of the documented
+recipe and should not be installed.
 
 The temporary launcher sets `PYTHONPATH` to
 `.venv-314/lib/python3.14/site-packages/_rocm_sdk_core/share/amd_smi`; without
@@ -160,3 +163,23 @@ its citation quote did not occur in the document. Citation validation was
 added afterward and tested with stubbed models; the live vLLM/Aspire workflow
 has not been retested since that change, and PDF citation validation has not
 been tested.
+
+## In-place setup-python.sh rehearsal (2026-12-22)
+
+`scripts/setup-python.sh` was run in-place against the existing `.venv` (the
+script skips venv creation when `.venv` is present) on `gfx1101` with ROCm 10.2.0:
+
+- `pip check` reported only the AMD-documented PyTorch/Triton override
+  (`torch 2.14.0+rocm10.2.0` requires `triton==3.9.0+git0a6e13e6.rocm10.2.0`,
+  environment runs `triton==3.8.0+git669b31ac`); no other dependency errors.
+- Package verification imports passed: flash_attn 2.8.3, torch 2.14.0+rocm10.2.0,
+  torchvision 0.29.0+rocm10.2.0, torchaudio 2.11.0.3+rocm10.2.0, triton 3.8.0,
+  vLLM 0.32.1.dev0+g5df63a720.d20261119.
+- vLLM platform: `rocm`; ROCm available: True; GPU count: 1.
+
+This was an in-place rehearsal, not a full `git clone --no-local` clean-clone
+run from scratch. A clean-clone attempt was made and fails under `uv` at
+`rocm-sdk-core==10.2.0` because `uv` rejects AMD's invalid `amdclang++`
+console_scripts entry point; `pip` installs the same wheel fine (workaround:
+pre-seed `.venv` or install `rocm-sdk-core` via pip before running the script).
+The clean-clone rehearsal remains pending before release.

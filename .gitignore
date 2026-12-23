@@ -7,12 +7,14 @@ TestResults/
 
 # Python
 .venv/
+.venv-314/
 __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 *.pyc
 *.pyo
+*.whl
 
 # Model cache
 *.safetensors
@@ -58,6 +60,7 @@ __pycache__/
 graphify-out/
 builder_corrections_register.md
 TODO.md
+docs/RELEASE_READINESS_AUDIT.md
 
 # OS
 .DS_Store

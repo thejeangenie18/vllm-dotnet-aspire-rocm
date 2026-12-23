@@ -19,12 +19,15 @@ These changes require browser and assistive-technology verification.
 
 The [automated Chromium smoke test](../tests/blazor-smoke/README.md) verifies the chat and citation workflow, not Orca speech or WCAG conformance.
 
+## Exact tested environment
+
+The exact versions present in the test environment are Ubuntu 26.04.1 LTS, Firefox 162.0.2 Snap, and Chromium 159.0.8154.112 Snap. The screen reader name and version were NOT RECORDED. Keyboard-only navigation and zoom reflow checks were not performed as part of this audit; their results are NOT RECORDED. The Firefox restart procedure noted during earlier testing is specific to that environment and is not a general requirement.
+
+These results are manual observations only. They are not an automated WCAG audit and they do not establish WCAG 2.2 AA conformance. Conformance is not claimed.
+
 ## Reported manual check
 
-On 2026-12-22, a user reported that a screen reader worked in Firefox on
-Ubuntu at 200% and 400% zoom. Screen-reader and browser versions and the
-individual interactions were not recorded. This observation does not replace
-the regression checks above or establish WCAG conformance.
+On 2026-12-22, a user reported that a screen reader worked in Firefox on Ubuntu at 200% and 400% zoom. Screen-reader and browser versions and the individual interactions were not recorded. This observation does not replace the regression checks above or establish WCAG conformance.
 
 ## Pre-release checks
 
