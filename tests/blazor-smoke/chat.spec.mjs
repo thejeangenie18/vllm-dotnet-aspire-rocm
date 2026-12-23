@@ -22,6 +22,7 @@ const slowPrompt = 'Start a slow response.';
 const followUpPrompt = 'Start a new response.';
 const partialReply = 'Partial answer from the cancelled request.';
 const followUpReply = 'Answer from the new request.';
+const embeddingProxyPath = '/proxy/embedding-model';
 const embedding = Array.from({ length: 1024 }, (_, index) => index === 0 ? 1 : 0);
 
 function modelServer() {
@@ -38,7 +39,7 @@ function modelServer() {
       for await (const chunk of request) payload += chunk;
       const { input, model, messages, stream } = JSON.parse(payload);
 
-      if (request.url === '/v1/embeddings') {
+      if (request.url === `${embeddingProxyPath}/v1/embeddings`) {
         embeddingRequests++;
         const inputs = Array.isArray(input) ? input : [input];
         response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
@@ -153,7 +154,7 @@ async function runSmokeApp({}, use, testInfo) {
         DOTNET_ENVIRONMENT: 'Production',
         ASPNETCORE_URLS: 'http://127.0.0.1:0',
         ConnectionStrings__chat: `Endpoint=${endpoint};Model=smoke-chat`,
-        ConnectionStrings__embeddings: `Endpoint=${endpoint};Model=smoke-embeddings`,
+        ConnectionStrings__embeddings: `Endpoint=${endpoint}${embeddingProxyPath};Model=smoke-embeddings`,
         OTEL_EXPORTER_OTLP_ENDPOINT: '',
         XDG_DATA_HOME: userData
       },

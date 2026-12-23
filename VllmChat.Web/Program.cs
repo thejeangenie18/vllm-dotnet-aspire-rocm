@@ -24,7 +24,8 @@ builder.AddVLLMClient("chat")
 // Embeddings: vLLM speaks the OpenAI API, so any OpenAI client works.
 builder.AddOpenAIClient("embeddings", settings =>
     {
-        settings.Endpoint = new Uri(settings.Endpoint!, "v1");
+        var endpoint = settings.Endpoint!;
+        settings.Endpoint = new UriBuilder(endpoint) { Path = endpoint.AbsolutePath.TrimEnd('/') + "/v1" }.Uri;
         settings.Key ??= "unused"; // vLLM doesn't require a key unless you start it with --api-key
     })
     .AddEmbeddingGenerator();

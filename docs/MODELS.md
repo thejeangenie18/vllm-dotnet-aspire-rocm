@@ -17,6 +17,10 @@ launch script sets the chat context to 8,192 tokens; KV cache, runtime overhead,
 other GPU workloads, and concurrent servers also consume VRAM. Validate the
 actual configuration rather than treating the table as a fit guarantee.
 
+The manual examples bind to loopback because vLLM does not require an API key
+by default. Do not expose the server to other hosts without authentication
+and network access controls.
+
 ### 12 GB VRAM Setup (Verified Working)
 
 ```bash
@@ -27,12 +31,16 @@ bash scripts/start-vllm.sh chat
 
 ```bash
 vllm serve Qwen/Qwen2.5-3B-Instruct \
-    --gpu-memory-utilization 0.75 \
+    --host 127.0.0.1 \
+    --gpu-memory-utilization 0.65 \
     --max-model-len 8192 \
     --enforce-eager \
     --enable-auto-tool-choice \
     --tool-call-parser hermes
 ```
+
+This is an untested starting point. See the [shared-GPU budget](../README.md#model-selection)
+before starting embeddings on the same GPU.
 
 ## Embedding Models
 
@@ -85,7 +93,8 @@ AWQ/GPTQ quantized models use less VRAM:
 
 ```bash
 vllm serve Qwen/Qwen2.5-7B-Instruct-AWQ \
-    --gpu-memory-utilization 0.75 \
+    --host 127.0.0.1 \
+    --gpu-memory-utilization 0.65 \
     --enforce-eager
 ```
 

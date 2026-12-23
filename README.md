@@ -84,9 +84,15 @@ The setup script targets the example `gfx1101` stack with ROCm 10.2.0 and vLLM 0
 bash scripts/setup-python.sh
 ```
 
-The script installs packages into `.venv`, runs `pip check`, and verifies ROCm detection. It accepts only AMD's documented PyTorch/Triton mismatch for these exact versions; other dependency errors stop setup. `scripts/setup-python.sh` ran successfully in-place on `gfx1101`: `pip check` reported only the documented PyTorch/Triton override, all package imports verified, and vLLM detected one ROCm GPU. A full clean-clone rehearsal (`git clone --no-local` plus setup from scratch) was attempted but fails under `uv` at `rocm-sdk-core==10.2.0` because `uv` rejects AMD's invalid `amdclang++` console_scripts entry point; `pip` installs the same wheel fine (workaround: pre-seed `.venv` or install `rocm-sdk-core` via pip before running the script).   
-See [release readiness audit](docs/RELEASE_READINESS_AUDIT.md).   
-See the [clean-install smoke test](docs/CLEAN_INSTALL_SMOKE_TEST.md), [known dependency advisories](docs/REFERENCES.md#dependency-security), or the [GPU adaptation guide](docs/GPU_ADAPTATION.md) for a different GPU.
+The script installs packages into `.venv`, runs `pip check`, and verifies ROCm
+detection. It automatically uses pip for `rocm-sdk-core==10.2.0` because uv
+rejects the wheel's `amdclang++` entry point. A clean-clone setup passed on
+`gfx1101`: all verification imports succeeded, vLLM detected one ROCm GPU,
+and `pip check` reported only AMD's documented PyTorch/Triton mismatch.
+No model inference was run in that fresh environment.
+See the [clean-clone result and inference smoke test](docs/CLEAN_INSTALL_SMOKE_TEST.md),
+[known dependency advisories](docs/REFERENCES.md#dependency-security), or the
+[GPU adaptation guide](docs/GPU_ADAPTATION.md) for a different GPU.
 
 ### 3. Start vLLM Servers
 
@@ -158,17 +164,34 @@ validation was added. Since that change, the browser tests have used stubbed
 models and Markdown only; live vLLM/Aspire has not been retested, and PDF
 citation validation has not been tested.
 
+## Azure Publishing
+
+`aspire deploy` targets Azure Container Apps, not your local AMD GPU. In publish
+mode the AppHost uses containerized vLLM even if `VLLM:Device=rocm-host` is set.
+Chat defaults to the NVIDIA A100 serverless workload profile
+(`Consumption-GPU-NC24-A100`); embeddings run on CPU. Before deploying, check
+GPU availability, quota, and pricing for your Azure region and subscription.
+Use `VLLM:AcaGpuProfile` to select the supported T4 alternative
+(`Consumption-GPU-NC8as-T4`) if your chat model fits. Review ingress and add
+authentication before exposing the web app.
+
 ## Configuration
 
 ### Model Selection
 
-For different VRAM budgets:
+Starting budgets when chat and embeddings share one GPU:
 
-| VRAM | Chat Model | GPU Memory Utilization | Notes |
-|------|------------|------------------------|-------|
-| 12 GB | `Qwen/Qwen2.5-1.5B-Instruct` | 0.65 | Text-only, verified working |
-| 16 GB | `Qwen/Qwen2.5-3B-Instruct` | 0.75 | Text-only |
-| 24 GB | `Qwen/Qwen2.5-7B-Instruct` | 0.75 | Text-only |
+| VRAM | Chat Model | Chat Utilization | Embeddings Utilization | Notes |
+|------|------------|------------------|------------------------|-------|
+| 12 GB | `Qwen/Qwen2.5-1.5B-Instruct` | 0.65 | 0.25 | Tested together on one gfx1101 system |
+| 16 GB | `Qwen/Qwen2.5-3B-Instruct` | 0.65 | 0.25 | Untested starting point |
+| 24 GB | `Qwen/Qwen2.5-7B-Instruct` | 0.65 | 0.25 | Untested; may need a shorter context or a quantized model |
+
+These `--gpu-memory-utilization` targets leave 10% of VRAM unbudgeted on paper,
+not guaranteed free. Both servers also need room for model weights, KV cache,
+runtime overhead, and other GPU activity. Validate each server separately, then
+run inference against both together. If they cannot coexist, shorten the chat
+context, try a smaller or compatible quantized chat model, or run them separately.
 
 **Note:** A Qwen3-VL configuration requested 256 GiB during testing on this stack. Vision support and other GPU/model combinations have not been established by that observation.
 

@@ -43,6 +43,9 @@ UV_NO_CACHE=1 bash scripts/setup-python.sh
 
 The installer runs `pip check` and prints its output. AMD's ROCm documentation lists the Triton override to `3.8.0+git669b31ac` as a reference for this stack, while the PyTorch wheel declares `3.9.0+git0a6e13e6.rocm10.2.0`; the exact vLLM, Triton, and Flash Attention combination used here is verified locally through scripts/setup-python.sh and scripts/start-vllm.sh rather than confirmed by the dynamic recipe page. A standalone `.venv/bin/python -m pip check` is expected to exit nonzero for that exact mismatch. The installer accepts it only if it is the sole dependency error.
 
+If wheel extraction hits a disk quota, use a fresh checkout and set `TMPDIR`
+to a writable directory on a volume with enough free space before retrying.
+
 **Pass:** the installer exits successfully, reports `vLLM platform: rocm` and `ROCm available: True`, detects at least one GPU, and reports no unexpected dependency errors. The `.venv` in your original checkout is not used.
 
 **Stop on failure.** Save the first error and any `pip check` output. A missing package or any other mismatch is a failure. Do not repair the test environment by hand and count it as a pass; correct the installer and retry in another fresh checkout.
@@ -177,9 +180,19 @@ script skips venv creation when `.venv` is present) on `gfx1101` with ROCm 10.2.
   vLLM 0.32.1.dev0+g5df63a720.d20261119.
 - vLLM platform: `rocm`; ROCm available: True; GPU count: 1.
 
-This was an in-place rehearsal, not a full `git clone --no-local` clean-clone
-run from scratch. A clean-clone attempt was made and fails under `uv` at
-`rocm-sdk-core==10.2.0` because `uv` rejects AMD's invalid `amdclang++`
-console_scripts entry point; `pip` installs the same wheel fine (workaround:
-pre-seed `.venv` or install `rocm-sdk-core` via pip before running the script).
-The clean-clone rehearsal remains pending before release.
+This run was an in-place rehearsal; see below for the later clean-clone result.
+
+## Clean-clone setup result (2026-12-23)
+
+`scripts/setup-python.sh` passed in an untouched `git clone --no-local` of
+`331f86f` on an RX 7700 XT (`gfx1101`), with Python 3.14.10, ROCm 10.2.0,
+PyTorch `2.14.0+rocm10.2.0`, and vLLM `0.32.1.dev0+g5df63a720.d20261119`.
+The script installed `rocm-sdk-core` through pip automatically, accepted only
+the documented Triton `3.8.0+git669b31ac` mismatch, verified all imports, and
+detected one ROCm GPU.
+
+An initial attempt passed the pip workaround but hit a disk quota while
+extracting the vLLM wheel. The successful run used a new checkout and a
+disk-backed `TMPDIR`, with both uv and pip caches disabled. This validates
+installation and ROCm detection only; no models were downloaded or served
+from that checkout.
