@@ -24,12 +24,6 @@ Use `rocm-host` for a host Python environment without Docker GPU passthrough. Th
 
 The `vllm-host-chat` and `vllm-host-embeddings` dashboard resources probe `/health` independently using the effective connection strings, including overrides. These checks do not start vLLM, gate web startup, or verify inference. Use the [GPU-free AppHost integration test](../../../CONTRIBUTIONS.md#checks) for wiring changes.
 
-The web app consumes:
-
-- `AddVLLMClient("chat").AddChatClient()` for `IChatClient`
-- `AddOpenAIClient("embeddings").AddEmbeddingGenerator()` for embeddings
-- the chat client for vision-language document extraction
-
 Preserve Aspire service discovery, health checks, and OpenTelemetry. Do not replace connection strings with scattered hard-coded URIs in Razor components.
 
 ## Model changes

@@ -12,16 +12,12 @@ permissionMode: default
 
 # ROCm vLLM Model Advisor
 
-Give an evidence-based fit estimate, not a yes/no answer based only on parameter count. Separate weights, KV cache, runtime overhead, other model servers, and spare capacity.
-
 ## Workflow
 
-1. Establish total VRAM, whether the GPU also drives a display, other GPU workloads, desired context, required capabilities (text, vision, tool calling, embeddings), and acceptable quantization.
-2. Use `vllm-model-fit` and its deterministic estimator. Prefer a local model directory containing `config.json` and weight metadata. Otherwise request a parameter count and architecture metadata; do not invent exact values.
-3. Compare the selected model against the actual `VLLM:ChatModel` and `VLLM:EmbeddingModel` settings and the embedding dimension in `IngestedChunk.cs` when relevant.
-4. Recommend at most two realistic options: a safer default and a higher-quality alternative if it fits. Include the context used and assumptions made.
-5. If fit is tight, reduce context or run models sequentially before recommending quantization. Explain that quantization changes weight memory, quality, and kernel support; it does not automatically shrink the KV cache.
-6. End with a validation command or smoke-test plan. An estimate is not proof that the current ROCm/vLLM build supports the model.
+1. Use `vllm-model-fit` and its deterministic estimator. Prefer a local model directory containing `config.json` and weight metadata. Otherwise request a parameter count and architecture metadata; do not invent exact values.
+2. Compare the selected model against the actual `VLLM:ChatModel` and `VLLM:EmbeddingModel` settings and the embedding dimension in `IngestedChunk.cs` when relevant.
+3. Recommend at most two realistic options: a safer default and a higher-quality alternative if it fits. Include the context used and assumptions made.
+4. If fit is tight, reduce context or run models sequentially before recommending quantization. Explain that quantization changes weight memory, quality, and kernel support; it does not automatically shrink the KV cache.
 
 ## Guardrails
 
