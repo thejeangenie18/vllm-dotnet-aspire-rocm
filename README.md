@@ -84,7 +84,9 @@ The setup script targets the example `gfx1101` stack with ROCm 10.2.0 and vLLM 0
 bash scripts/setup-python.sh
 ```
 
-The script installs packages into `.venv`, runs `pip check`, and verifies ROCm detection. It accepts only AMD's documented PyTorch/Triton mismatch for these exact versions; other dependency errors stop setup. `scripts/setup-python.sh` ran successfully in-place on `gfx1101`: `pip check` reported only the documented PyTorch/Triton override, all package imports verified, and vLLM detected one ROCm GPU. A full clean-clone rehearsal (`git clone --no-local` plus setup from scratch) was attempted but fails under `uv` at `rocm-sdk-core==10.2.0` because `uv` rejects AMD's invalid `amdclang++` console_scripts entry point; `pip` installs the same wheel fine (workaround: pre-seed `.venv` or install `rocm-sdk-core` via pip before running the script). See [release readiness audit](docs/RELEASE_READINESS_AUDIT.md). See the [clean-install smoke test](docs/CLEAN_INSTALL_SMOKE_TEST.md), [known dependency advisories](docs/REFERENCES.md#dependency-security), or the [GPU adaptation guide](docs/GPU_ADAPTATION.md) for a different GPU.
+The script installs packages into `.venv`, runs `pip check`, and verifies ROCm detection. It accepts only AMD's documented PyTorch/Triton mismatch for these exact versions; other dependency errors stop setup. `scripts/setup-python.sh` ran successfully in-place on `gfx1101`: `pip check` reported only the documented PyTorch/Triton override, all package imports verified, and vLLM detected one ROCm GPU. A full clean-clone rehearsal (`git clone --no-local` plus setup from scratch) was attempted but fails under `uv` at `rocm-sdk-core==10.2.0` because `uv` rejects AMD's invalid `amdclang++` console_scripts entry point; `pip` installs the same wheel fine (workaround: pre-seed `.venv` or install `rocm-sdk-core` via pip before running the script).   
+See [release readiness audit](docs/RELEASE_READINESS_AUDIT.md).   
+See the [clean-install smoke test](docs/CLEAN_INSTALL_SMOKE_TEST.md), [known dependency advisories](docs/REFERENCES.md#dependency-security), or the [GPU adaptation guide](docs/GPU_ADAPTATION.md) for a different GPU.
 
 ### 3. Start vLLM Servers
 
@@ -271,7 +273,8 @@ See [references and third-party licenses](docs/REFERENCES.md) for attribution an
 
 ## Contributing
 
-See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [AI_CONTRIBUTIONS.md](AI_CONTRIBUTIONS.md). Do not commit credentials, model weights, local documents, or private logs.
+See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [AI_CONTRIBUTIONS.md](AI_CONTRIBUTIONS.md).   
+Do not commit credentials, model weights, local documents, or private logs.
 
 ## License
 
