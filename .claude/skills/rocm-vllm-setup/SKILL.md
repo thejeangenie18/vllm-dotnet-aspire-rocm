@@ -61,7 +61,7 @@ Use the endpoint assigned by Aspire. Validate the web page, a real chat response
 
 Change one variable at a time. For package changes, capture current package versions first. For OOM, reduce context or sequentialize model servers before trying lower-level rebuilds. For source builds, follow [TheRock](https://github.com/ROCm/TheRock) (MIT) and [vLLM](https://github.com/vllm-project/vllm) (Apache-2.0) current documentation rather than remembered commands.
 
-Record applied fixes in `builder_corrections_register.md` and `TODO.md` as required by the repository instructions. Setup advice without changes does not need a correction entry.
+Describe applied fixes, validation, and limitations in the contribution or handoff. Setup advice without changes does not need a correction entry.
 
 ## Completion report
 

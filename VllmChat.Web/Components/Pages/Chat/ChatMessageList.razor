@@ -4,7 +4,7 @@
     <chat-messages class="page-width message-list" in-progress="@(InProgressMessage is not null)">
         @foreach (var message in Messages)
         {
-            <ChatMessageItem @key="@message" Message="@message" />
+            <ChatMessageItem @key="@message" Message="@message" Sources="@GetSources(message)" />
         }
 
         @if (InProgressMessage is not null)
@@ -27,9 +27,16 @@
     public ChatMessage? InProgressMessage { get; set; }
 
     [Parameter]
+    public IReadOnlyDictionary<ChatMessage, IReadOnlyList<IngestedChunk>> SourcesByMessage { get; set; } =
+        new Dictionary<ChatMessage, IReadOnlyList<IngestedChunk>>();
+
+    [Parameter]
     public RenderFragment? NoMessagesContent { get; set; }
 
     private bool IsEmpty => !Messages.Any(m => (m.Role == ChatRole.User || m.Role == ChatRole.Assistant) && !string.IsNullOrEmpty(m.Text));
+
+    private IReadOnlyList<IngestedChunk> GetSources(ChatMessage message) =>
+        SourcesByMessage.TryGetValue(message, out var sources) ? sources : [];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

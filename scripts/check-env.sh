@@ -111,7 +111,7 @@ fi
 if command -v amd-smi >/dev/null 2>&1; then
   pass "amd-smi available"
 elif command -v rocm-smi >/dev/null 2>&1; then
-  pass "rocm-smi available (note: deprecated in ROCm 10.1+, prefer amd-smi)"
+  pass "rocm-smi available (note: deprecated in ROCm 10.2+, prefer amd-smi)"
 else
   check_gpu_msg "Neither amd-smi nor rocm-smi found"
 fi

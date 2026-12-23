@@ -1,6 +1,7 @@
 # Build outputs
 bin/
 obj/
+TestResults/
 *.user
 *.suo
 
@@ -8,6 +9,8 @@ obj/
 .venv/
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.pyc
 *.pyo
 
@@ -15,12 +18,26 @@ __pycache__/
 *.safetensors
 *.bin
 *.gguf
+*.pt
+*.pth
+*.onnx
+*.ckpt
+.cache/
 
 # Vector store
 *.db
 *.db-journal
 *.db-wal
 *.db-sh
+*.db-shm
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 .graphify-out/
 
 # IDE
@@ -40,6 +57,7 @@ __pycache__/
 .remember/
 graphify-out/
 builder_corrections_register.md
+TODO.md
 
 # OS
 .DS_Store
@@ -49,12 +67,22 @@ Thumbs.db
 *.log
 logs/
 
+# JavaScript dependencies and browser-test artifacts
+node_modules/
+.playwright-cli/
+playwright-report/
+test-results/
+
 # Local config
 appsettings.local.json
 secrets.json
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+*.pfx
+*.p12
 test_model/
 /VllmChat.Web/wwwroot/Data/*
 !/VllmChat.Web/wwwroot/Data/.gitkeep

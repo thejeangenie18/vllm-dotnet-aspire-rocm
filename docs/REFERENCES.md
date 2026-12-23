@@ -11,6 +11,7 @@ The project and its agents and skills use these upstream projects as references.
 | Aspire skills | [microsoft/aspire-skills](https://github.com/microsoft/aspire-skills) | MIT | Aspire lifecycle, diagnostics, and orchestration skill conventions |
 | .NET agent skills | [dotnet/skills](https://github.com/dotnet/skills) | MIT | .NET diagnostics, Blazor, testing, and agent/skill authoring conventions |
 | TheRock | [ROCm/TheRock](https://github.com/ROCm/TheRock) | MIT | ROCm build architecture, supported GPU checks, and advanced compiler/runtime escalation |
+| FlashInfer+ROCm | [AMD-Ecosystem/flashinfer](https://github.com/AMD-Ecosystem/flashinfer) | Apache-2.0 | Reference for AMD's FlashInfer port; not used in the tested gfx1101 setup |
 
 These projects retain their respective copyrights and license terms. The project includes code adapted from upstream and bundled third-party browser libraries. No model weights are bundled.
 
@@ -30,6 +31,32 @@ DOMPurify's Apache-2.0 license text is included with [PDF.js](../VllmChat.Web/ww
 Model licenses and acceptable-use terms are separate from these software licenses. Before recommending redistribution or commercial use, open the model's Hugging Face model page and verify its current license and any usage restrictions. Do not infer a model's license from vLLM's Apache-2.0 license.
 
 Likewise, consult AMD's current ROCm package documentation for the supported combination of GPU architecture, operating system, Python, ROCm, PyTorch, and vLLM. The local observations recorded in the skills are starting points, not a universal compatibility guarantee.
+
+## Dependency security
+
+An audit on 2026-12-22 found the following issues; advisory databases and
+available versions can change:
+
+- The AppHost explicitly references `YamlDotNet` 18.1.2 to address
+  [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h).
+  Check whether this override is still needed when updating Aspire.
+- Bundled DOMPurify 3.4.13 matches multiple advisories, including
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j).
+  The specific configuration required by that advisory was not observed in
+  the Markdown viewer; the bundled dependency has not yet been updated.
+- The audited local Python environment included `orjson` 3.13.0, affected by
+  [GHSA-x24x-6cph-g679](https://github.com/advisories/GHSA-x24x-6cph-g679),
+  for which the advisory listed no patched release at audit time. Other
+  Python packages also matched advisories. Applicability to AMD-specific wheels
+  and the application's reachable code was not established.
+
+Review current advisories and the complete dependency graph before deployment.
+Do not upgrade the ROCm Python stack piecemeal: check the
+[AMD vLLM recipe](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/inference/vllm.html?rocm-ver=10.2.0&fam=radeon&gpu=rx-7700-xt&vllm-ver=0.32&i=pip&gfx=gfx1101&w=compute),
+wheel compatibility, and inference together in a separate environment.
+The inspected FlashInfer+ROCm checkout documents support for gfx942 and gfx950
+with a specific ROCm 10.1 toolchain, not the tested gfx1101/ROCm 10.2 stack.
+It was not installed or tested here.
 
 ## Source freshness
 

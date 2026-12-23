@@ -77,6 +77,12 @@ aspire run -- --VLLM:Device rocm-host
 
 The example ROCm 10.2.0/vLLM 0.32 installer uses the [AMD-documented Triton override](CLEAN_INSTALL_SMOKE_TEST.md#2-install-and-check-python-dependencies). It accepts only the mismatch between PyTorch's declared Triton `3.9.0+git0a6e13e6.rocm10.2.0` and the installed AMD Triton `3.8.0+git669b31ac`. Do not ignore other dependency errors or reinstall PyTorch over the installed vLLM stack to silence the warning.
 
+An existing environment may have additional missing or conflicting packages,
+even if chat works. Record the full `.venv/bin/python -m pip check` output and
+compare it with AMD's current recipe before planning repairs. Do not mix in
+generic PyPI GPU packages or alter a working environment without a backup and
+an explicit compatibility plan. See [dependency security](REFERENCES.md#dependency-security).
+
 ### "pip install" fails for torch
 
 Ensure you're using Python 3.14:
@@ -89,7 +95,7 @@ The example vLLM wheel targets Python 3.14; other wheel builds may have differen
 ### Torch imports but CUDA not available
 
 ```bash
-python -c "import torch; print(torch.cuda.is_available())"
+.venv/bin/python -c "import torch; print(torch.cuda.is_available())"
 ```
 
 If false:
@@ -114,7 +120,7 @@ dotnet build VllmChat.sln --no-restore
 
 ### First query takes a long time
 
-**Expected:** The first query after startup ingests the Markdown and PDF files in `VllmChat.Web/wwwroot/Data/`. Restart the web app after changing the files so it ingests them again.
+**Expected:** The first query with **Search documents** selected after startup ingests the Markdown and PDF files in `VllmChat.Web/wwwroot/Data/`. Ordinary chat does not trigger document ingestion. Restart the web app after changing the files so it ingests them again.
 
 - Markdown is read directly, then chunked and embedded for search.
 - PDFs require an image-capable model to transcribe each rendered page before chunking.

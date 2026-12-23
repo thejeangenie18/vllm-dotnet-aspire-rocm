@@ -101,6 +101,62 @@ ss -ltnp 'sport = :8001'
 
 ## Record the result
 
-Record the commit, any local script patch, the GPU target, the package versions reported by setup, the dependency check, and both inference results. Note the attention backend from each server's startup logs if reported. Mark the [clean-install task](../TODO.md) complete only if the untouched installation and both requests pass. Running the models separately does not validate simultaneous GPU fit, Aspire wiring, or browser behavior.
+Record the commit, any local script patch, the GPU target, the package versions reported by setup, the dependency check, and both inference results. Note the attention backend from each server's startup logs if reported. Report a clean-install pass only if the untouched installation and both requests pass. Running the models separately does not validate simultaneous GPU fit, Aspire wiring, or browser behavior. Check [known dependency advisories](REFERENCES.md#dependency-security) separately; a successful inference test does not establish package security.
 
 For Aspire wiring and dashboard health, run the GPU-free integration test described in the [contributor checks](../CONTRIBUTIONS.md#checks). That test uses HTTP stubs and does not replace the real inference requests above.
+
+## Rebuilt environment validation (2026-12-22)
+
+An existing `.venv-314` built from the AMD recipe was tested on an RX 7700 XT
+(`gfx1101`) with Python 3.14.4. This was an inference check of that environment,
+not a fresh run of `scripts/setup-python.sh`.
+
+| Component | Installed version |
+|---|---|
+| ROCm SDK core and libraries | 10.2.0 |
+| PyTorch / torchvision / torchaudio | `2.14.0+rocm10.2.0` / `0.29.0+rocm10.2.0` / `2.11.0.3+rocm10.2.0` |
+| vLLM | `0.32.1.dev0+g5df63a720.d20261119.rocm102` |
+| Triton | `3.8.0+git669b31ac` |
+| Flash Attention | `2.8.3+rocm10.1.0` (installed package metadata) |
+| AITER | `0.1.24.post1` |
+
+The package metadata check reported only AMD's documented PyTorch/Triton
+conflict. An inventory found no installed distributions whose names begin with
+`cuda-`, `nvidia-`, or `flashinfer`; this is not a binary or supply-chain audit.
+No packages were installed during validation.
+
+Using the temporary `scripts/start-vllm-314.sh` launcher with cached models and
+network downloads disabled, chat returned `READY` and embeddings returned 1,024
+finite values. Each server used an 8,192-token context and eager mode; chat used
+GPU memory utilization `0.65` and embeddings `0.25`. The servers were run
+separately, not concurrently. Logs showed ROCm attention with a Triton fallback
+for an embeddings operation, plus a nonfatal optional DLPack JIT warning. The
+embeddings server also suggested installing optional `orjson`; it was not
+installed or tested.
+
+The temporary launcher sets `PYTHONPATH` to
+`.venv-314/lib/python3.14/site-packages/_rocm_sdk_core/share/amd_smi`; without
+that path vLLM did not detect ROCm in this environment, even though PyTorch
+detected the GPU. To repeat the cached, offline tests, start each mode
+separately and use the corresponding requests above:
+
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 bash scripts/start-vllm-314.sh chat
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 bash scripts/start-vllm-314.sh embeddings
+```
+
+The versions above describe the observed environment, not a portable
+`requirements.txt` or a complete dependency lock. Use AMD's matching wheel
+indexes and override recipe rather than installing these packages piecemeal.
+
+These results do not validate PDF vision, Aspire wiring, simultaneous model
+operation, or a full dependency security audit. Python virtual environments
+contain absolute paths: do not rename `.venv-314` over `.venv` without a tested
+migration plan and a backup.
+
+Later on 2026-12-22, both models ran concurrently with Aspire and answered
+browser chat and Markdown document-search requests. The answer was correct, but
+its citation quote did not occur in the document. Citation validation was
+added afterward and tested with stubbed models; the live vLLM/Aspire workflow
+has not been retested since that change, and PDF citation validation has not
+been tested.

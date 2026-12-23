@@ -13,6 +13,10 @@ const filename = 'smoke-test.md';
 const heading = 'Smoke test reference';
 const answer = 'cobalt otter 47';
 const prompt = 'What is the reference code?';
+const mathPrompt = 'What is the square root of 64?';
+const mixedCitationsPrompt = 'Test mixed citations.';
+const unsolicitedCitationPrompt = 'Test an unsolicited citation.';
+const partialCitationPrompt = 'Start an incomplete citation.';
 const failurePrompt = 'Trigger a model error.';
 const slowPrompt = 'Start a slow response.';
 const followUpPrompt = 'Start a new response.';
@@ -21,6 +25,7 @@ const followUpReply = 'Answer from the new request.';
 const embedding = Array.from({ length: 1024 }, (_, index) => index === 0 ? 1 : 0);
 
 function modelServer() {
+  let embeddingRequests = 0;
   const server = createServer(async (request, response) => {
     try {
       if (request.method !== 'POST') {
@@ -34,6 +39,7 @@ function modelServer() {
       const { input, model, messages, stream } = JSON.parse(payload);
 
       if (request.url === '/v1/embeddings') {
+        embeddingRequests++;
         const inputs = Array.isArray(input) ? input : [input];
         response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
           object: 'list',
@@ -55,10 +61,16 @@ function modelServer() {
         }
 
         const context = messages.find(message =>
-          message.role === 'system' && message.content.startsWith('Search results (JSON): '));
-        if (!stream || ![prompt, failurePrompt, slowPrompt, followUpPrompt].includes(userText) ||
-            !context?.content.includes(filename) || !context.content.includes(answer)) {
-          response.writeHead(422).end('Expected a streaming chat request grounded in the test document.');
+          message.role === 'system' && message.content.includes('Search results (JSON): '));
+        const noSearch = messages.some(message =>
+          message.role === 'system' && message.content.includes('No documents were searched for this question.'));
+        const validContext = [prompt, mixedCitationsPrompt].includes(userText)
+          ? context?.content.includes(filename) && context.content.includes(answer)
+          : !context && noSearch;
+        if (!stream || ![prompt, mathPrompt, mixedCitationsPrompt, unsolicitedCitationPrompt, partialCitationPrompt,
+          failurePrompt, slowPrompt, followUpPrompt].includes(userText) ||
+            !validContext) {
+          response.writeHead(422).end('Unexpected chat request or document search context.');
           return;
         }
 
@@ -76,14 +88,26 @@ function modelServer() {
           model,
           choices: [{ index: 0, delta, finish_reason }]
         })}\n\n`;
-        if (userText === slowPrompt) {
+        if ([slowPrompt, partialCitationPrompt].includes(userText)) {
           response.once('close', () => server.emit('slow-response-closed'));
+          const partial = userText === partialCitationPrompt
+            ? `${partialReply}\n\n<citation filename='${filename}'>fabricated partial quote`
+            : partialReply;
           response.writeHead(200, { 'Content-Type': 'text/event-stream' })
-            .write(event({ role: 'assistant', content: partialReply }, null));
+            .write(event({ role: 'assistant', content: partial }, null));
           return;
         }
 
-        const text = userText === followUpPrompt
+        const text = userText === mathPrompt
+          ? 'The square root of 64 is 8.'
+          : userText === mixedCitationsPrompt
+          ? `Mixed citation response.\n\n<citation filename='${filename}'>${answer}</citation>` +
+            `<citation filename='${filename}'>fabricated quote</citation>` +
+            `<citation filename='other.md'>${answer}</citation>` +
+            `<citation filename='${filename}'> </citation>`
+          : userText === unsolicitedCitationPrompt
+          ? `Unsearched response.\n\n<citation filename='${filename}'>${answer}</citation>`
+          : userText === followUpPrompt
           ? followUpReply
           : `The reference code is **${answer}**.\n\n<citation filename='${filename}'>${answer}</citation>`;
         response.writeHead(200, { 'Content-Type': 'text/event-stream' })
@@ -95,6 +119,7 @@ function modelServer() {
       response.writeHead(400).end(error.message);
     }
   });
+  server.embeddingRequests = () => embeddingRequests;
   return server;
 }
 
@@ -180,6 +205,7 @@ async function send(page, text) {
 
 test('chat retrieves a Markdown document and opens its citation', async ({ page, smokeApp }) => {
   const conversation = await openChat(page, smokeApp.url);
+  await page.getByRole('checkbox', { name: 'Search documents' }).check();
   await send(page, prompt);
   await expect(conversation.getByText(prompt, { exact: false })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Response complete.', { timeout: 20_000 });
@@ -189,6 +215,55 @@ test('chat retrieves a Markdown document and opens its citation', async ({ page,
   const [viewer] = await Promise.all([page.waitForEvent('popup', { timeout: 10_000 }), citation.click()]);
   await expect(viewer.getByRole('heading', { name: heading })).toBeVisible();
   await expect(viewer.getByText(`The reference code is ${answer}.`)).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Search documents' })).not.toBeChecked();
+});
+
+test('ordinary questions skip document retrieval, including after a document search', async ({ page, smokeApp }) => {
+  const conversation = await openChat(page, smokeApp.url);
+  await send(page, mathPrompt);
+  await expect(page.getByRole('status')).toHaveText('Response complete.');
+  await expect(conversation.getByText('The square root of 64 is 8.')).toBeVisible();
+  expect(smokeApp.model.embeddingRequests()).toBe(0);
+  await expect(conversation.getByRole('link', { name: filename })).toHaveCount(0);
+
+  await page.getByRole('checkbox', { name: 'Search documents' }).check();
+  await send(page, prompt);
+  await expect(conversation.getByRole('link', { name: filename })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('status')).toHaveText('Response complete.', { timeout: 20_000 });
+  const embeddingRequests = smokeApp.model.embeddingRequests();
+  expect(embeddingRequests).toBeGreaterThan(0);
+  await send(page, mathPrompt);
+  await expect(conversation.getByText('The square root of 64 is 8.')).toHaveCount(2);
+  await expect(page.getByRole('status')).toHaveText('Response complete.');
+  expect(smokeApp.model.embeddingRequests()).toBe(embeddingRequests);
+});
+
+test('only citations grounded in the current search are displayed', async ({ page, smokeApp }) => {
+  const conversation = await openChat(page, smokeApp.url);
+  const warning = 'Some citations were missing or could not be verified.';
+  await page.getByRole('checkbox', { name: 'Search documents' }).check();
+  await send(page, mixedCitationsPrompt);
+  await expect(page.getByRole('status')).toHaveText('Response complete.', { timeout: 20_000 });
+  const grounded = conversation.locator('.assistant-message').last();
+  await expect(grounded.getByRole('link')).toHaveCount(1);
+  await expect(grounded.getByRole('link', { name: filename })).toContainText(answer);
+  await expect(grounded.getByText(warning)).toBeVisible();
+  await expect(grounded).not.toContainText('fabricated quote');
+  await expect(grounded).not.toContainText('other.md');
+
+  await send(page, unsolicitedCitationPrompt);
+  await expect(page.getByRole('status')).toHaveText('Response complete.');
+  const unsearched = conversation.locator('.assistant-message').last();
+  await expect(unsearched.getByRole('link')).toHaveCount(0);
+  await expect(unsearched.getByText(warning)).toBeVisible();
+
+  await send(page, partialCitationPrompt);
+  await expect(conversation.getByText(partialReply, { exact: true })).toBeVisible();
+  await expect(conversation).not.toContainText('fabricated partial quote');
+  await send(page, followUpPrompt);
+  await expect(page.getByRole('status')).toHaveText('Response complete.');
+  await expect(conversation).not.toContainText('fabricated partial quote');
+  await expect(conversation.getByText(warning)).toHaveCount(3);
 });
 
 test('chat reports a model error and lets the user send another message', async ({ page, smokeApp }) => {

@@ -32,6 +32,14 @@ textarea {
     display: flex; 
     margin-top: 1rem; 
     align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.search-option {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 
 .tool-icon {

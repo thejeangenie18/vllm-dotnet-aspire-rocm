@@ -59,7 +59,7 @@ Preserve Aspire service discovery, health checks, and OpenTelemetry. Do not repl
 - Use bounded inference tests and finite timeouts.
 - Preserve WCAG 2.2 AA behavior when changing chat UI; see `docs/ACCESSIBILITY.md`.
 - Verify code API details against current library documentation before introducing new Aspire, Microsoft.Extensions.AI, or document-extraction APIs.
-- Record code/config fixes in `builder_corrections_register.md` and `TODO.md` per repository policy.
+- Describe code and configuration fixes, validation, and limitations in the contribution or handoff.
 
 ## Completion
 

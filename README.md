@@ -8,7 +8,7 @@ A template for running AI models on AMD GPUs with .NET Aspire and vLLM. The test
 - **Aspire orchestration**: .NET Aspire connects to your vLLM endpoints
 - **Document chat**: Place Markdown documents in the data directory; PDF pages require a working vision model
 - **Semantic search**: Find relevant passages using embeddings
-- **Tool calling**: The model can search your documents to answer questions
+- **Optional document search**: Select search for a message to ground answers in your documents
 
 ## Architecture
 
@@ -22,6 +22,11 @@ The web app uses:
 - **Chat**: Text model by default; a vision-language model is needed for PDF pages
 - **Embeddings**: Separate model for semantic search over your documents
 - **SQLite**: Local vector store for document chunks
+
+This is a local-development template, not a hardened public service. The web app
+does not provide application authentication, and documents in `wwwroot/Data`
+are served as static files. Keep the app and model endpoints private unless you
+add appropriate authentication, access controls, and network protections.
 
 ## Prerequisites
 
@@ -79,7 +84,7 @@ The setup script targets the example `gfx1101` stack with ROCm 10.2.0 and vLLM 0
 bash scripts/setup-python.sh
 ```
 
-The script installs packages into `.venv`, runs `pip check`, and verifies ROCm detection. It accepts only AMD's documented PyTorch/Triton mismatch for these exact versions; other dependency errors stop setup. A fresh install on `gfx1101` passed chat and embeddings inference with the servers tested separately. See the [clean-install smoke test](docs/CLEAN_INSTALL_SMOKE_TEST.md) or the [GPU adaptation guide](docs/GPU_ADAPTATION.md) for a different GPU.
+The script installs packages into `.venv`, runs `pip check`, and verifies ROCm detection. It accepts only AMD's documented PyTorch/Triton mismatch for these exact versions; other dependency errors stop setup. A fresh install on `gfx1101` passed chat and embeddings inference with the servers tested separately. See the [clean-install smoke test](docs/CLEAN_INSTALL_SMOKE_TEST.md), [known dependency advisories](docs/REFERENCES.md#dependency-security), or the [GPU adaptation guide](docs/GPU_ADAPTATION.md) for a different GPU.
 
 ### 3. Start vLLM Servers
 
@@ -97,7 +102,7 @@ Wait for the server to show `Uvicorn running on http://127.0.0.1:8000`.
 bash scripts/start-vllm.sh embeddings
 ```
 
-The launch script uses the venv's ROCm SDK for AMD SMI and makes the AMD Triton Flash Attention backend available where supported; vLLM selects the backend. First launch may download model weights. On a tight VRAM budget, use the smoke test to run each model separately before trying both at once.
+The launch script uses the venv's ROCm SDK for AMD SMI and makes the AMD Triton Flash Attention backend available where supported; vLLM selects the backend. First launch may download model weights. On a tight VRAM budget, use the smoke test to run each model separately before trying both at once. Both default servers ran concurrently on one 12 GB gfx1101 system, but remaining VRAM was low; this does not guarantee fit on other systems.
 
 ### 4. Verify vLLM is Ready
 
@@ -128,9 +133,16 @@ Open the Aspire dashboard URL shown in the terminal and click the `aichatweb-app
 
 1. Place Markdown files in `VllmChat.Web/wwwroot/Data/`
 2. Open the chat app in your browser
-3. Ask a question about your documents
+3. Select **Search documents** and ask a question about your documents
 
-The first answer after startup can take longer while documents are ingested and embedded. Restart the web app after adding or editing documents; a successful ingestion is cached for the life of the process. PDF ingestion additionally renders pages as images and requires a working vision model; it does not work with the default text-only chat model. This directory is served as static web content: do not place sensitive documents there on an exposed application.
+Search is off by default and resets after each message; ordinary chat does not search documents. The first document search after startup can take longer while documents are ingested and embedded. Restart the web app after adding or editing documents; a successful ingestion is cached for the life of the process. PDF ingestion additionally renders pages as images and requires a working vision model; it does not work with the default text-only chat model. This directory is served as static web content: do not place sensitive documents there on an exposed application.
+
+For each citation, the app checks that the filename matches a result retrieved
+for that response and that the nonempty quote occurs in the same retrieved
+text, with an exact, case-sensitive match. Unverified citations are omitted and
+a warning is shown. This check does not establish that the answer is correct,
+that the quote supports it, or that extracted text matches the original
+document. Inspect the source before relying on an answer.
 
 ## Testing
 
@@ -138,6 +150,11 @@ The first answer after startup can take longer while documents are ingested and 
 - **AppHost integration test:** `dotnet test tests/VllmChat.AppHost.Tests` verifies connection-string overrides, independent dashboard health, and web startup with one stubbed model API unavailable. No GPU or container runtime is required.
 - [Blazor browser smoke test](tests/blazor-smoke/README.md): published app, Markdown retrieval, and citation navigation in Chromium with stubbed model APIs; no GPU required.
 - [Accessibility checklist](docs/ACCESSIBILITY.md): manual keyboard, screen-reader, and viewer checks. WCAG conformance has not been verified.
+
+Concurrent vLLM servers and Aspire document chat were tested before citation
+validation was added. Since that change, the browser tests have used stubbed
+models and Markdown only; live vLLM/Aspire has not been retested, and PDF
+citation validation has not been tested.
 
 ## Configuration
 
@@ -162,7 +179,7 @@ Set these as command-line configuration or environment variables before running 
 | `VLLM:Device` | `cpu` | Set to `rocm-host` for host-managed vLLM |
 | `VLLM:ChatEndpoint` | `http://127.0.0.1:8000` | Chat server URL |
 | `VLLM:EmbeddingEndpoint` | `http://127.0.0.1:8001` | Embeddings server URL |
-| `VLLM:ChatModel` | `Qwen/Qwen2.5-1.5B-Instruct` in `rocm-host` mode | Hugging Face model ID; container modes use Qwen3-VL defaults |
+| `VLLM:ChatModel` | `Qwen/Qwen2.5-1.5B-Instruct` in `rocm-host` mode | Hugging Face model ID; container modes default to Qwen3-VL. One Qwen3-VL configuration failed on the tested ROCm stack. |
 | `VLLM:EmbeddingModel` | `Qwen/Qwen3-Embedding-0.6B` | Must match vector dimensions |
 | `VLLM:MaxModelLength` | `16384` | Container chat context limit; host mode uses the server's own launch arguments |
 
@@ -176,6 +193,11 @@ aspire run -- \
 ```
 
 For a full override, set `ConnectionStrings__chat` or `ConnectionStrings__embeddings` on the AppHost. Each replaces the connection string built from the corresponding `VLLM` endpoint and model settings. The web app receives that string, and the dashboard probes its `Endpoint`. Use `Endpoint=<server-base-url>;Model=<served-model-id>`, with an absolute HTTP(S) base URL (no `/v1` suffix, URL credentials, query, or fragment). If authentication is required for inference, supply `Key` separately from the URL via a secret configuration source. The dashboard probe sends no API key.
+
+In `rocm-host` mode these settings do not reconfigure the external vLLM
+processes. Launch the matching models with the desired server arguments
+separately. Changing the embedding model also requires a vector-store migration;
+see [model selection](docs/MODELS.md#changing-embedding-models).
 
 ## Troubleshooting
 
@@ -195,8 +217,7 @@ sudo usermod -a -G render $USER
 
 **Check Python environment:**
 ```bash
-source .venv/bin/activate
-python -c "import torch; print(f'ROCm available: {torch.cuda.is_available()}')"
+.venv/bin/python -c "import torch; print(f'ROCm available: {torch.cuda.is_available()}')"
 ```
 
 ### "Out of memory" errors
@@ -229,7 +250,11 @@ vllm-dotnet-aspire-rocm/
 │   └── wwwroot/Data/          # Place documents here
 ├── VllmChat.ServiceDefaults/  # Health checks, telemetry
 ├── scripts/
-│   └── check-env.sh           # Environment verification
+│   ├── check-env.sh           # Environment verification
+│   ├── setup-python.sh        # Python venv setup for ROCm vLLM
+│   ├── start-vllm.sh          # Start chat or embeddings vLLM server
+│   ├── stop-vllm.sh           # Stop servers (foreground Ctrl+C)
+│   └── verify-setup.sh        # Prerequisite and endpoint health check
 └── VllmChat.sln
 ```
 

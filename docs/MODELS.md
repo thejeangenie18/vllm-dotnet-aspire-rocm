@@ -12,6 +12,11 @@ These models can chat and process Markdown documents.
 | `Qwen/Qwen2.5-3B-Instruct` | ~6 GB | 32K | 16 GB GPUs, better quality |
 | `Qwen/Qwen2.5-7B-Instruct` | ~14 GB | 32K | 24 GB+ GPUs, best quality |
 
+These are rough model estimates, not total server allocations. The supplied
+launch script sets the chat context to 8,192 tokens; KV cache, runtime overhead,
+other GPU workloads, and concurrent servers also consume VRAM. Validate the
+actual configuration rather than treating the table as a fit guarantee.
+
 ### 12 GB VRAM Setup (Verified Working)
 
 ```bash
@@ -51,7 +56,9 @@ Used for semantic search over documents.
 bash scripts/start-vllm.sh embeddings
 ```
 
-The clean-install smoke test ran each server separately. Running both together depends on available VRAM and the server settings.
+The clean-install smoke test ran each server separately. Both default servers
+also ran together on one 12 GB gfx1101 system, with little VRAM remaining.
+Concurrent fit depends on other GPU usage and server settings.
 
 ## Vision-Language Models
 
@@ -93,13 +100,12 @@ Models are downloaded from Hugging Face on first use.
 huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct
 ```
 
-**Use a Hugging Face token** (for rate limits):
-```bash
-export HF_TOKEN=your_token_here
-```
+For gated models or rate limits, provide a Hugging Face token through a secure
+environment or secret manager. Avoid placing tokens in source files or shell
+history, and review the model's license before use or redistribution.
 
 ## Model Compatibility
 
-This template requires an OpenAI-compatible API (provided by vLLM). The web app loads and searches documents before each response; document retrieval does not depend on the chat model selecting tools.
+This template requires an OpenAI-compatible API (provided by vLLM). The web app loads and searches documents when the user selects **Search documents** for a message; retrieval does not depend on the chat model selecting tools.
 
 The example uses a Qwen2.5-Instruct model with the Hermes parser enabled for optional tool-calling experiments. PDF ingestion requires a compatible image-capable model; other vision models may also work.

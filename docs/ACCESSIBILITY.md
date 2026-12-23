@@ -14,10 +14,17 @@ These changes require browser and assistive-technology verification.
 ## Firefox and Orca regression check
 
 1. Use Firefox with Orca and note their versions. With keyboard only, use the skip link and reach the **Message** field and **Send** button. Check that focus is visible and the field label and instructions are spoken.
-2. Ask a question with a known answer in a Markdown document. After sending, leave focus in the composer and record whether Orca announces **Response complete**. Then use browse navigation and record separately whether Orca can read the reply. The app announces completion; it does not announce every streamed token.
+2. Select **Search documents** and ask a question with a known answer in a Markdown document. After sending, leave focus in the composer and record whether Orca announces **Response complete**. Then use browse navigation and record separately whether Orca can read the reply. The app announces completion; it does not announce every streamed token.
 3. Open the citation by keyboard, read the document heading and source text, and close the tab. Check that focus returns to the citation. Repeat the core flow at 200% zoom and check reflow at 320 CSS pixels.
 
 The [automated Chromium smoke test](../tests/blazor-smoke/README.md) verifies the chat and citation workflow, not Orca speech or WCAG conformance.
+
+## Reported manual check
+
+On 2026-12-22, a user reported that a screen reader worked in Firefox on
+Ubuntu at 200% and 400% zoom. Screen-reader and browser versions and the
+individual interactions were not recorded. This observation does not replace
+the regression checks above or establish WCAG conformance.
 
 ## Pre-release checks
 
