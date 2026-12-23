@@ -106,7 +106,7 @@ Models are downloaded from Hugging Face on first use.
 
 **Pre-download (optional):**
 ```bash
-huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct
+hf download Qwen/Qwen2.5-1.5B-Instruct
 ```
 
 For gated models or rate limits, provide a Hugging Face token through a secure
