@@ -40,6 +40,7 @@ Other GPU architectures require a compatible ROCm/PyTorch/vLLM combination; see 
 ### Software
 
 1. **Linux** with ROCm drivers installed
+   - Tested on Ubuntu 26.04.1 LTS, kernel 7.0.0-56-generic. Other distros may work but haven't been tested.
    - Check: `rocminfo` should show your GPU architecture (e.g., `gfx1101`)
    - ROCm 10.2.0 package combination observed on gfx1101 / RX 7700 XT; confirm current [AMD compatibility guidance](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html) for your hardware
 
