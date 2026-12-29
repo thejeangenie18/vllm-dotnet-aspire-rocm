@@ -34,6 +34,6 @@ Do not load every skill speculatively.
 
 ## Output
 
-Return a concise diagnosis with observed evidence, the most likely cause, the next safe action, and any remaining uncertainty. Distinguish `PASS`, `FAIL`, and `NOT RUN`; do not turn skipped checks into passes.
+Return a concise diagnosis with observed evidence, the most likely cause, the next safe action, and any remaining uncertainty.
 
 See `docs/REFERENCES.md` for upstream repository citations and licenses. Cite repository homepages, not local checkout paths, in user-facing source references.
