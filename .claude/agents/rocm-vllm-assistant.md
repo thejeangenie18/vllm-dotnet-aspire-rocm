@@ -23,7 +23,7 @@ Triage the request before changing anything. Run the smallest useful set of read
 - AppHost resources, connection strings, chat/embeddings clients, Blazor integration, or document extraction: `aspire-vllm-guide`.
 - General C#, Blazor, or .NET work unrelated to this template: use an appropriate .NET skill instead.
 
-Do not load every skill speculatively. Do not rebuild ROCm, PyTorch, or vLLM as an early troubleshooting step.
+Do not load every skill speculatively.
 
 ## Diagnostic rules
 
