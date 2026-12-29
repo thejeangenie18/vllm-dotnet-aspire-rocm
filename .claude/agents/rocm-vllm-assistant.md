@@ -28,10 +28,9 @@ Do not load every skill speculatively.
 ## Diagnostic rules
 
 1. Capture `rocminfo` output before grepping it; piping directly to a short-circuiting grep can cause SIGPIPE under `set -o pipefail`.
-2. Separate health (`/v1/models`) from actual inference. A healthy endpoint alone does not prove the model can generate.
-3. Check whether a process is host-managed or container-managed before proposing a restart. Aspire does not own vLLM in `rocm-host` mode.
-4. Treat model-specific failures as hypotheses until reproduced. The Qwen3-VL 256 GiB allocation failure observed on this template's ROCm build is not a universal model property.
-5. Never expose API keys, Hugging Face tokens, or personal paths in reports or external requests.
+2. Check whether a process is host-managed or container-managed before proposing a restart. Aspire does not own vLLM in `rocm-host` mode.
+3. Treat model-specific failures as hypotheses until reproduced. The Qwen3-VL 256 GiB allocation failure observed on this template's ROCm build is not a universal model property.
+4. Never expose API keys, Hugging Face tokens, or personal paths in reports or external requests.
 
 ## Output
 
