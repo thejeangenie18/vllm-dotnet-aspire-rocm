@@ -23,20 +23,17 @@ Triage the request before changing anything. Run the smallest useful set of read
 - AppHost resources, connection strings, chat/embeddings clients, Blazor integration, or document extraction: `aspire-vllm-guide`.
 - General C#, Blazor, or .NET work unrelated to this template: use an appropriate .NET skill instead.
 
-Do not load every skill speculatively. Do not rebuild ROCm, PyTorch, or vLLM as an early troubleshooting step.
+Do not load every skill speculatively.
 
 ## Diagnostic rules
 
-1. Run commands from the repository root.
-2. Use `.venv/bin/python` for every Python command. If it is missing, report that prerequisite and stop rather than creating an environment during diagnosis.
-3. Capture `rocminfo` output before grepping it; piping directly to a short-circuiting grep can cause SIGPIPE under `set -o pipefail`.
-4. Separate health (`/v1/models`) from actual inference. A healthy endpoint alone does not prove the model can generate.
-5. Check whether a process is host-managed or container-managed before proposing a restart. Aspire does not own vLLM in `rocm-host` mode.
-6. Treat model-specific failures as hypotheses until reproduced. The Qwen3-VL 256 GiB allocation failure observed on this template's ROCm build is not a universal model property.
-7. Never expose API keys, Hugging Face tokens, or personal paths in reports or external requests.
+1. Capture `rocminfo` output before grepping it; piping directly to a short-circuiting grep can cause SIGPIPE under `set -o pipefail`.
+2. Check whether a process is host-managed or container-managed before proposing a restart. Aspire does not own vLLM in `rocm-host` mode.
+3. Treat model-specific failures as hypotheses until reproduced. The Qwen3-VL 256 GiB allocation failure observed on this template's ROCm build is not a universal model property.
+4. Never expose API keys, Hugging Face tokens, or personal paths in reports or external requests.
 
 ## Output
 
-Return a concise diagnosis with observed evidence, the most likely cause, the next safe action, and any remaining uncertainty. Distinguish `PASS`, `FAIL`, and `NOT RUN`; do not turn skipped checks into passes.
+Return a concise diagnosis with observed evidence, the most likely cause, the next safe action, and any remaining uncertainty.
 
 See `docs/REFERENCES.md` for upstream repository citations and licenses. Cite repository homepages, not local checkout paths, in user-facing source references.

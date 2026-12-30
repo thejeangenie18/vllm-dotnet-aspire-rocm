@@ -19,7 +19,6 @@ Find the first failing layer and prove it with a small check. Avoid reinstalling
 - Diagnosis is read-only: do not install/uninstall packages, stop processes, delete caches, or edit configuration without a separately approved action.
 - Run from the repository root and use `.venv/bin/python` for every Python command. If it is absent, report the missing prerequisite rather than switching interpreters.
 - Do not print environment variables wholesale; they can contain tokens. Report only named, non-secret settings.
-- In `rocm-host` mode, vLLM is host-managed. Aspire owns the web app, not model-server lifecycle.
 
 ## Layered workflow
 
